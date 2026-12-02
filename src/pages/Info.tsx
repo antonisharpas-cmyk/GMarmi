@@ -20,15 +20,12 @@ export function About() {
   return (
     <>
       <PageHero img={a.image} eyebrow={t('about')} title={tr(a, 'title')} />
-      <section className="wrap grid gap-14 py-28 sm:py-40 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          {a.since && <FadeUp className="mb-8 flex items-baseline gap-4"><span className="eyebrow">{t('since')}</span><span className="display text-6xl text-bronze sm:text-7xl">{a.since}</span></FadeUp>}
-          <FadeUp><p className="font-display text-[28px] font-light leading-[1.4] sm:text-[40px]">{tr(a, 'intro')}</p></FadeUp>
-          <div className="prose-gm mt-14 max-w-2xl">{paras.map((p, i) => <FadeUp key={i} delay={i * 0.05}><p>{p}</p></FadeUp>)}</div>
-        </div>
-        <div className="lg:col-span-4 lg:col-start-9">
-          <Reveal variant="right" className="aspect-[3/4]"><Picture img={a.image_2} /></Reveal>
-        </div>
+      <section className="wrap py-28 sm:py-40">
+        {a.since && <FadeUp className="mb-8 flex items-baseline gap-4"><span className="eyebrow">{t('since')}</span><span className="display text-6xl text-bronze sm:text-7xl">{a.since}</span></FadeUp>}
+        <FadeUp><p className="font-display text-[28px] font-light leading-[1.4] sm:text-[40px] lg:text-[46px]">{tr(a, 'intro')}</p></FadeUp>
+        {/* the text runs across the whole page, in two columns on large screens */}
+        <div className="prose-gm mt-14 gap-14 lg:columns-2">{paras.map((p, i) => <FadeUp key={i} delay={i * 0.05} className="break-inside-avoid"><p>{p}</p></FadeUp>)}</div>
+        {a.image_2 && <Reveal variant="scale" className="mt-20 aspect-[16/9] sm:aspect-[21/9]"><Picture img={a.image_2} sizes="100vw" /></Reveal>}
       </section>
       {tr(a, 'founder_name') && (
         <section className="relative overflow-hidden bg-ink py-28 text-ivory sm:py-40" data-dark>

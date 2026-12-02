@@ -52,7 +52,7 @@ export default function Header() {
 
   const light = overlay && !scrolled && !menu;
   const nav: [string, string][] = [
-    ['/', t('home')], ['/applications', t('applications')], ['/materials', t('materials')],
+    ['/', t('home')], ['/applications', t('applications')],
     ['/about', t('about')], ['/group', t('group')], ['/contact', t('contact')],
   ];
 

@@ -828,7 +828,43 @@ async function batch25() {
   else await q(`INSERT INTO settings (key, value) VALUES ('legal', $1)`, [value]);
 }
 
-const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25 };
+// Batch 26: new second photo on the About page (green marble wall)
+async function batch26() {
+  const row = await one(`SELECT value FROM settings WHERE key='about'`);
+  if (!row) return;
+  const a = typeof row.value === 'string' ? JSON.parse(row.value) : row.value;
+  const m = await one(`SELECT id FROM media WHERE url='/seed/app-wall-cladding-1.webp' ORDER BY id LIMIT 1`);
+  a.image_2 = m ? m.id : await media('app-wall-cladding-1', 'Green marble wall in a living space');
+  await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='about'`, [JSON.stringify(a)]);
+}
+
+// Batch 27: Surfaces leave the homepage (applications lead the way), and two companies leave the group lists
+async function batch27() {
+  const drop = ['M.D. Dynamic Properties Ltd', 'Coffee Magek Ltd'];
+  const site = await one(`SELECT value FROM settings WHERE key='site'`);
+  if (site) {
+    const v = typeof site.value === 'string' ? JSON.parse(site.value) : site.value;
+    v.group_companies = (v.group_companies || []).filter((c) => !drop.includes(c.name));
+    await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='site'`, [JSON.stringify(v)]);
+  }
+  const about = await one(`SELECT value FROM settings WHERE key='about'`);
+  if (about) {
+    const a = typeof about.value === 'string' ? JSON.parse(about.value) : about.value;
+    for (const k of ['founder_bio_en', 'founder_bio_el']) if (a[k]) a[k] = a[k].replace(', M.D. Dynamic Properties Ltd, Coffee Magek Ltd', '');
+    await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='about'`, [JSON.stringify(a)]);
+  }
+  const home = await one(`SELECT value FROM settings WHERE key='home'`);
+  if (home) {
+    const h = typeof home.value === 'string' ? JSON.parse(home.value) : home.value;
+    h.sections = (h.sections || []).map((x) => (x.key === 'materials' ? { ...x, visible: false } : x));
+    const map = { 'Ανακαλύψτε τις επιφάνειες': 'Δείτε τις εφαρμογές', 'Explore surfaces': 'Explore applications', 'Δείτε τις επιφάνειες': 'Δείτε τις εφαρμογές' };
+    for (const k of ['cta_primary_el', 'cta_primary_en']) h[k] = map[h[k]] || h[k];
+    for (const k of ['story_lines_el', 'story_lines_en']) if (Array.isArray(h[k])) h[k] = h[k].map((x) => map[x] || x);
+    await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='home'`, [JSON.stringify(h)]);
+  }
+}
+
+const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25, 'fb-26': batch26, 'fb-27': batch27 };
 
 export async function applySeedBatches() {
   const row = await one(`SELECT value FROM settings WHERE key='seed'`);

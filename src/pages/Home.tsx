@@ -39,7 +39,7 @@ function Hero({ h }: { h: any }) {
         <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <p className="hero-fade max-w-lg text-[15px] leading-[1.8] text-ivory/80">{tr(h, 'hero_sub')}</p>
           <div className="hero-fade flex flex-wrap gap-4">
-            <Link to={lp('/materials')} onClick={() => track('cta_click', 'hero_materials')} className="btn btn-light group" data-cursor="explore"><span>{tr(h, 'cta_primary')}</span><span className="arrow">→</span></Link>
+            <Link to={lp('/applications')} onClick={() => track('cta_click', 'hero_materials')} className="btn btn-light group" data-cursor="explore"><span>{tr(h, 'cta_primary')}</span><span className="arrow">→</span></Link>
             <button onClick={() => { track('cta_click', 'hero_enquire'); open(); }} className="btn border-ivory bg-ivory text-charcoal" data-cursor="enquire"><span>{tr(h, 'cta_secondary')}</span></button>
           </div>
         </div>
@@ -191,13 +191,13 @@ function Story({ img, lines, link }: { img: Img; lines: string[]; link: string }
 /* ---------------- 6. APPLICATIONS ---------------- */
 function Applications({ apps }: { apps: Entry[] }) {
   const { t, lp, lang } = useLang();
-  const layout = ['lg:col-span-7 aspect-[4/3]', 'lg:col-span-5 aspect-[4/5] lg:mt-40', 'lg:col-span-4 aspect-[3/4]', 'lg:col-span-4 aspect-[3/4] lg:mt-24', 'lg:col-span-4 aspect-[3/4] lg:-mt-10', 'lg:col-span-8 lg:col-start-3 aspect-[16/9]'];
+  const layout = ['lg:col-span-7 aspect-[4/3]', 'lg:col-span-5 aspect-[4/5] lg:mt-40', 'lg:col-span-4 aspect-[3/4]', 'lg:col-span-4 aspect-[3/4] lg:mt-24', 'lg:col-span-4 aspect-[3/4] lg:-mt-10', 'lg:col-span-6 aspect-[4/3]', 'lg:col-span-6 aspect-[4/3] lg:mt-24'];
   return (
     <section className="bg-ivory py-28 sm:py-40">
       <div className="wrap">
         <SectionHead eyebrow={t('applications')} title={lang === 'el' ? 'Για κάθε χώρο' : 'Made for every space'} link={lp('/applications')} linkLabel={t('viewAll')} />
         <div className="grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-12">
-          {apps.slice(0, 6).map((a, i) => {
+          {apps.slice(0, 7).map((a, i) => {
             const [span, aspect] = [layout[i].replace(/aspect-\S+/, ''), layout[i].match(/aspect-\S+/)?.[0] || 'aspect-[4/5]'];
             return <div key={a.id} className={span}><Tile e={a} i={i} to={lp(`/applications/${a.slug}`)} aspect={aspect} sub={`0${i + 1}`} /></div>;
           })}
@@ -293,7 +293,7 @@ export default function Home() {
     hero: () => <Hero h={h} />,
     intro: () => (h.intro_images?.length >= 3 ? <Intro words={h[`intro_words_${lang}`] || h.intro_words_en} images={h.intro_images} /> : null),
     materials: () => (s.categories.length ? <Materials cats={s.categories} /> : null),
-    story: () => (h.story_image ? <Story img={h.story_image} lines={h[`story_lines_${lang}`] || h.story_lines_en} link={lp('/materials')} /> : null),
+    story: () => (h.story_image ? <Story img={h.story_image} lines={h[`story_lines_${lang}`] || h.story_lines_en} link={lp('/applications')} /> : null),
     applications: () => (s.applications.length ? <Applications apps={s.applications} /> : null),
     showcase: () => (h.featured_products?.length ? <Showcase items={h.featured_products} /> : null),
     why: () => (h.why?.length ? <Why items={h.why} /> : null),

@@ -7,7 +7,9 @@ import { groupFormats, Slab, SizeLabel } from '../components/SlabFormats';
 import { RiseText, FadeUp } from '../components/Reveal';
 import { Loading, NotFoundBlock, PageHero, PageTitle, Tile, useTitle } from '../components/ui';
 import { useEnquiry } from '../components/EnquiryDrawer';
-import type { Entry } from '../lib/types';
+import type { Entry, Img } from '../lib/types';
+import SlabFormats from '../components/SlabFormats';
+import { Carousel } from '../components/Carousel';
 
 const COPY = {
   en: ['Applications', 'See how our materials shape kitchens, bathrooms, walls and hospitality spaces.'],
@@ -179,6 +181,50 @@ function CategoryCard({ c, i, app }: { c: Entry; i: number; app: number }) {
   );
 }
 
+/** One surface inside an application: name, sizes, photos of this application, then every colour in one row */
+function SurfaceBlock({ c, app }: { c: Entry; app: number }) {
+  const { t, tr, lp } = useLang();
+  const { open } = useEnquiry();
+  const s = useSite();
+  const examples: Img[] = c.examples?.length ? c.examples : c.cover ? [c.cover] : [];
+  const colours: Entry[] = c.colours || [];
+  return (
+    <div className="border-t border-charcoal/10 pt-12">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          {tr(c, 'kind') && <div className="eyebrow mb-3">{tr(c, 'kind')}</div>}
+          <h2 className="font-display text-4xl font-light sm:text-5xl">{tr(c, 'name')}</h2>
+        </div>
+        <button type="button" onClick={() => open({ type: 'product', categories: [c.id], applications: [app] })} className="ulink text-[11px] font-medium uppercase tracking-wide2 text-bronze">{t('requestSample')} →</button>
+      </div>
+      <SlabFormats formats={c.formats || []} custom={c.custom_sizes} inline />
+      {examples.length > 0 && (
+        <div className="mt-12">
+          <div className="eyebrow mb-5">{t('examples')}</div>
+          <Carousel item="w-[85%] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]" every={3000}>
+            {examples.map((m, k) => (
+              <div key={k} className="aspect-[4/3] overflow-hidden bg-stone"><img src={m.lg || m.sm} alt={tr(c, "name")} className="h-full w-full object-cover" loading="lazy" /></div>
+            ))}
+          </Carousel>
+        </div>
+      )}
+      {colours.length > 0 && (
+        <div className="mt-12">
+          <div className="eyebrow mb-5">{t('colours')} · {colours.length}</div>
+          <Carousel item="w-[calc((100%-24px)/3)] sm:w-[calc((100%-48px)/5)] lg:w-[calc((100%-84px)/8)]" gap={12} every={2500}>
+            {colours.map((p) => (
+              <Link key={p.id} to={lp(productPath({ ...p, category_id: c.id } as Entry, s?.categories))} className="group block" title={tr(p, 'name')}>
+                <div className="aspect-square overflow-hidden bg-stone"><img src={(p.swatch || p.cover)?.sm} alt={tr(p, 'name')} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
+                <div className="mt-2 truncate text-[12px]">{tr(p, 'name')}</div>
+              </Link>
+            ))}
+          </Carousel>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function DetailPage() {
   const { slug } = useParams();
   const { t, tr } = useLang();
@@ -198,10 +244,10 @@ export function DetailPage() {
       {r.categories?.length > 0 && (
         <section className="wrap py-24 sm:py-32">
           <RiseText as="h2" className="h-md mb-14">{t('materialsFor')}</RiseText>
-          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {r.categories.map((c: Entry, i: number) => <CategoryCard key={c.id} c={c} i={i} app={e.id} />)}
+          <div className="space-y-24">
+            {r.categories.map((c: Entry) => <SurfaceBlock key={c.id} c={c} app={e.id} />)}
           </div>
-          <button onClick={() => open({ type: 'product', applications: [e.id] })} className="btn btn-dark group mt-16" data-cursor="enquire"><span>{t('requestInfo')}</span><span className="arrow">→</span></button>
+          <button onClick={() => open({ type: 'product', applications: [e.id] })} className="btn btn-dark group mt-20" data-cursor="enquire"><span>{t('requestInfo')}</span><span className="arrow">→</span></button>
         </section>
       )}
     </>

@@ -4,3 +4,5 @@ data
 .env
 uploads
 _to_delete
+
+_backup_before_app_redesign/

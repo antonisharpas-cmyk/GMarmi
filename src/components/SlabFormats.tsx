@@ -55,13 +55,13 @@ export function Slab({ w, l, t, max, className = 'h-36 w-full' }: { w: number; l
   );
 }
 
-export default function SlabFormats({ formats, custom }: { formats: Format[]; custom?: boolean }) {
+export default function SlabFormats({ formats, custom, inline = false }: { formats: Format[]; custom?: boolean; inline?: boolean }) {
   const { t } = useLang();
   if (!formats?.length && !custom) return null;
   const max = Math.max(...formats.map((f) => Math.max(f.w, f.l)), 1);
   return (
-    <section className="bg-marble py-14">
-      <div className="wrap">
+    <section className={inline ? '' : 'bg-marble py-14'}>
+      <div className={inline ? '' : 'wrap'}>
         <div className="eyebrow mb-6">{t('formats')}</div>
         {custom && !formats.length && <p className="max-w-xl font-display text-3xl font-light leading-snug">{t('customSizes')}</p>}
         {/* all sizes in one row; on small screens the row scrolls sideways */}
