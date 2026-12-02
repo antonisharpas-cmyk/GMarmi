@@ -296,7 +296,7 @@ function Partners({ brands }: { brands: Entry[] }) {
         <div className="marquee flex w-max items-center gap-20 group-hover:[animation-play-state:paused] sm:gap-28">
           {items.map((b, i) => (
             <div key={i} className="flex h-20 w-44 shrink-0 items-center justify-center sm:w-52" aria-hidden={i >= row.length}>
-              <img src={b.cover!.md || b.cover!.sm} alt={tr(b, 'name')} className="max-h-16 max-w-full object-contain opacity-80 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0" loading="lazy" />
+              <img src={b.cover!.md || b.cover!.sm} alt={tr(b, 'name')} className="max-h-16 max-w-full object-contain transition-transform duration-500 hover:scale-105" loading="lazy" />
             </div>
           ))}
         </div>

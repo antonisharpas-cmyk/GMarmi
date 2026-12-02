@@ -66,7 +66,7 @@ app.get('/sitemap.xml', async (_req, res) => {
 
 // Static client
 const dist = path.join(__dirname, '..', 'dist');
-app.use('/seed', express.static(path.join(dist, 'seed'), { maxAge: '30d' }));
+app.use('/seed', express.static(path.join(dist, 'seed'), { maxAge: '1h' }));
 app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true }));
 app.use(express.static(dist, { index: false, maxAge: '1h' }));
 
