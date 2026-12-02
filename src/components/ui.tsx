@@ -153,7 +153,7 @@ export function Lightbox({ images, index, onClose, captions }: { images: Img[]; 
       <button onClick={onClose} className="absolute right-6 top-6 z-10 text-[11px] uppercase tracking-wide2">Close ✕</button>
       <div className="absolute left-6 top-6 text-[11px] tracking-wide2 text-ivory/60">{String(i + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</div>
       <div className={`h-full w-full ${zoom ? 'cursor-zoom-out overflow-auto' : 'flex cursor-zoom-in items-center justify-center p-6 sm:p-16'}`} onClick={() => setZoom((z) => !z)} data-lenis-prevent>
-        <img key={images[i].lg} src={images[i].lg} alt={captions?.[i] || ''} className={`page-in ${zoom ? 'max-w-none w-[180%]' : 'max-h-full max-w-full object-contain'}`} />
+        <img key={images[i].lg} src={images[i].lg} alt={captions?.[i] || ''} className={`page-in ${zoom ? 'max-w-none w-[180%]' : 'h-full w-full max-h-[878px] max-w-[1170px] object-contain'}`} />
       </div>
       {captions?.[i] && <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center font-display text-2xl font-light">{captions[i]}</div>}
       {images.length > 1 && (
