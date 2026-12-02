@@ -33,6 +33,8 @@ app.use((_req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.set('X-Frame-Options', 'SAMEORIGIN');
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
 
@@ -110,8 +112,10 @@ app.get('*', async (req, res) => {
 });
 
 app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: 'Something went wrong' });
+  // client mistakes (bad JSON, request too large) keep their own status; anything else is a server error
+  const status = Number(err.status || err.statusCode) || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? 'Something went wrong' : (err.expose && err.message) || 'Bad request' });
 });
 
 const PORT = Number(process.env.PORT || 4010);

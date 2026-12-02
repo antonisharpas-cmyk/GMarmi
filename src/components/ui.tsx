@@ -133,7 +133,7 @@ export function PageTitle({ eyebrow, title, intro }: { eyebrow?: string; title: 
 }
 
 /** Fullscreen gallery with keyboard navigation and zoom */
-export function Lightbox({ images, index, onClose }: { images: Img[]; index: number | null; onClose: () => void }) {
+export function Lightbox({ images, index, onClose, captions }: { images: Img[]; index: number | null; onClose: () => void; captions?: string[] }) {
   const [i, setI] = useState(index ?? 0);
   const [zoom, setZoom] = useState(false);
   useEffect(() => { if (index !== null) { setI(index); setZoom(false); } scrollLock(index !== null); }, [index]);
@@ -153,8 +153,9 @@ export function Lightbox({ images, index, onClose }: { images: Img[]; index: num
       <button onClick={onClose} className="absolute right-6 top-6 z-10 text-[11px] uppercase tracking-wide2">Close ✕</button>
       <div className="absolute left-6 top-6 text-[11px] tracking-wide2 text-ivory/60">{String(i + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</div>
       <div className={`h-full w-full ${zoom ? 'cursor-zoom-out overflow-auto' : 'flex cursor-zoom-in items-center justify-center p-6 sm:p-16'}`} onClick={() => setZoom((z) => !z)} data-lenis-prevent>
-        <img key={images[i].lg} src={images[i].lg} alt="" className={`page-in ${zoom ? 'max-w-none w-[180%]' : 'max-h-full max-w-full object-contain'}`} />
+        <img key={images[i].lg} src={images[i].lg} alt={captions?.[i] || ''} className={`page-in ${zoom ? 'max-w-none w-[180%]' : 'max-h-full max-w-full object-contain'}`} />
       </div>
+      {captions?.[i] && <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center font-display text-2xl font-light">{captions[i]}</div>}
       {images.length > 1 && (
         <>
           <button onClick={() => setI((x) => (x - 1 + images.length) % images.length)} className="absolute left-4 top-1/2 -translate-y-1/2 p-4 text-2xl" aria-label="Previous">←</button>

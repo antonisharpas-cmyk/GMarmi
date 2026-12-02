@@ -7,8 +7,11 @@ import { requireAuth, can, signIn, signOut, PERMS } from './auth.js';
 import { storeImage, replaceImage, mediaUrls, mediaMap, ALLOWED_IMG } from './media.js';
 import { hydrate } from './public.js';
 import { sendMail } from './mail.js';
+import { clearCache } from './cache.js';
 
 const r = express.Router();
+// any change made in the admin clears the public cache, so the website shows it at once
+r.use((req, _res, next) => { if (req.method !== 'GET') clearCache(); next(); });
 const TYPES = ['category', 'brand', 'application', 'product', 'faq'];
 const imgUpload = multer({
   storage: multer.memoryStorage(),

@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 import { q, one } from './db.js';
 import { mediaMap } from './media.js';
+import { cached } from './cache.js';
 import { sendMail, customerConfirmation, adminNotification, chatNotification } from './mail.js';
 
 const r = express.Router();
@@ -49,7 +50,7 @@ async function resolveSettingImages(obj) {
   return out;
 }
 
-r.get('/site', async (_req, res) => {
+r.get('/site', cached, async (_req, res) => {
   const [site, home, about, seo, categories, applications, brands] = await Promise.all([
     getSetting('site'), getSetting('home'), getSetting('about'), getSetting('seo'),
     listType('category'), listType('application'), listType('brand'),
@@ -69,12 +70,12 @@ r.get('/site', async (_req, res) => {
   res.json({ site: await resolveSettingImages(site), home: homeR, about: await resolveSettingImages(about), seo, categories, applications, brands });
 });
 
-r.get('/entries/:type', async (req, res) => {
+r.get('/entries/:type', cached, async (req, res) => {
   if (!TYPES.includes(req.params.type)) return res.status(404).json({ error: 'Unknown type' });
   res.json(await listType(req.params.type));
 });
 
-r.get('/entries/:type/:slug', async (req, res) => {
+r.get('/entries/:type/:slug', cached, async (req, res) => {
   const { type, slug } = req.params;
   if (!TYPES.includes(type)) return res.status(404).json({ error: 'Unknown type' });
   const row = await one(`SELECT * FROM entries WHERE type=$1 AND slug=$2 AND published`, [type, slug]);
@@ -114,7 +115,7 @@ r.get('/entries/:type/:slug', async (req, res) => {
   res.json({ item, related });
 });
 
-r.get('/legal/:key', async (req, res) => {
+r.get('/legal/:key', cached, async (req, res) => {
   const legal = await getSetting('legal');
   const k = req.params.key;
   if (!['privacy', 'cookies', 'terms'].includes(k)) return res.status(404).end();

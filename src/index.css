@@ -91,6 +91,10 @@
 .prose-gm h2:first-child { margin-top: 0; }
 .prose-gm p { margin: 0 0 1.2em; line-height: 1.85; color: #6F675F; white-space: pre-line; }
 
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
 @keyframes slideprog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .slim-scroll { scrollbar-width: thin; scrollbar-color: rgba(29,27,25,.25) transparent; }

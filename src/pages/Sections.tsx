@@ -5,7 +5,7 @@ import { useLang } from '../lib/i18n';
 import { useApi, useSite, productPath } from '../lib/site';
 import { groupFormats, Slab, SizeLabel } from '../components/SlabFormats';
 import { RiseText, FadeUp } from '../components/Reveal';
-import { Loading, NotFoundBlock, PageHero, PageTitle, Tile, useTitle } from '../components/ui';
+import { Lightbox, Loading, NotFoundBlock, PageHero, PageTitle, Tile, useTitle } from '../components/ui';
 import { useEnquiry } from '../components/EnquiryDrawer';
 import type { Entry, Img } from '../lib/types';
 import SlabFormats from '../components/SlabFormats';
@@ -183,11 +183,13 @@ function CategoryCard({ c, i, app }: { c: Entry; i: number; app: number }) {
 
 /** One surface inside an application: name, sizes, photos of this application, then every colour in one row */
 function SurfaceBlock({ c, app }: { c: Entry; app: number }) {
-  const { t, tr, lp } = useLang();
+  const { t, tr } = useLang();
   const { open } = useEnquiry();
-  const s = useSite();
-  const examples: Img[] = c.examples?.length ? c.examples : c.cover ? [c.cover] : [];
+  const examples: Img[] = (c.examples?.length ? c.examples : c.cover ? [c.cover] : []).filter((m: Img, i: number, arr: Img[]) => arr.findIndex((x) => x.lg === m.lg) === i);
   const colours: Entry[] = c.colours || [];
+  const swatches: Img[] = colours.map((p) => (p.swatch || p.cover) as Img).filter(Boolean);
+  // clicking a photo or a colour opens it large on the same page, with arrows to move through the rest
+  const [lb, setLb] = useState<{ set: 'ex' | 'col'; i: number } | null>(null);
   return (
     <div className="border-t border-charcoal/10 pt-12">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
@@ -203,7 +205,9 @@ function SurfaceBlock({ c, app }: { c: Entry; app: number }) {
           <div className="eyebrow mb-5">{t('examples')}</div>
           <Carousel item="w-[85%] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]" every={3000}>
             {examples.map((m, k) => (
-              <div key={k} className="aspect-[4/3] overflow-hidden bg-stone"><img src={m.lg || m.sm} alt={tr(c, "name")} className="h-full w-full object-cover" loading="lazy" /></div>
+              <button type="button" key={m.lg} onClick={() => setLb({ set: 'ex', i: k })} className="block aspect-[4/3] w-full overflow-hidden bg-stone" data-cursor="view">
+                <img src={m.lg || m.sm} alt={tr(c, 'name')} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" loading="lazy" />
+              </button>
             ))}
           </Carousel>
         </div>
@@ -212,15 +216,17 @@ function SurfaceBlock({ c, app }: { c: Entry; app: number }) {
         <div className="mt-12">
           <div className="eyebrow mb-5">{t('colours')} · {colours.length}</div>
           <Carousel item="w-[calc((100%-24px)/3)] sm:w-[calc((100%-48px)/5)] lg:w-[calc((100%-84px)/8)]" gap={12} every={2500}>
-            {colours.map((p) => (
-              <Link key={p.id} to={lp(productPath({ ...p, category_id: c.id } as Entry, s?.categories))} className="group block" title={tr(p, 'name')}>
+            {colours.map((p, k) => (
+              <button type="button" key={p.id} onClick={() => setLb({ set: 'col', i: k })} className="group block w-full text-left" title={tr(p, 'name')} data-cursor="view">
                 <div className="aspect-square overflow-hidden bg-stone"><img src={(p.swatch || p.cover)?.sm} alt={tr(p, 'name')} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
                 <div className="mt-2 truncate text-[12px]">{tr(p, 'name')}</div>
-              </Link>
+              </button>
             ))}
           </Carousel>
         </div>
       )}
+      <Lightbox images={lb?.set === 'col' ? swatches : examples} index={lb ? lb.i : null} onClose={() => setLb(null)}
+        captions={lb?.set === 'col' ? colours.map((p) => tr(p, 'name')) : undefined} />
     </div>
   );
 }

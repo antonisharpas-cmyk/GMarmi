@@ -2,6 +2,7 @@
 // (tracked in settings.seed.batches), so it works on a fresh database and on one already in use.
 import { q, one } from './db.js';
 import { LEGAL } from './legal-texts.js';
+import fs from 'node:fs';
 
 async function media(name, alt) {
   const r = await one(
@@ -864,7 +865,59 @@ async function batch27() {
   }
 }
 
-const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25, 'fb-26': batch26, 'fb-27': batch27 };
+// Batch 28: APEX Fitness Centre named in the founder text
+async function batch28() {
+  const about = await one(`SELECT value FROM settings WHERE key='about'`);
+  if (!about) return;
+  const a = typeof about.value === 'string' ? JSON.parse(about.value) : about.value;
+  if (a.founder_bio_en && !a.founder_bio_en.includes('APEX')) a.founder_bio_en = a.founder_bio_en.replace(' and Cafe Route 66 Larnaca', ', Cafe Route 66 Larnaca and APEX Fitness Centre');
+  if (a.founder_bio_el && !a.founder_bio_el.includes('APEX')) a.founder_bio_el = a.founder_bio_el.replace(' και Cafe Route 66 Larnaca', ', Cafe Route 66 Larnaca και APEX Fitness Centre');
+  await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='about'`, [JSON.stringify(a)]);
+}
+
+// Batch 29: sharper photos and more examples per surface in every application, no duplicates,
+// and on the homepage the material story makes way for a moving row of partner logos
+async function batch29() {
+  const dir = new URL('../public/seed/', import.meta.url);
+  const has = (n) => fs.existsSync(new URL(`${n}.webp`, dir));
+  // photos left out: weak ones, and copies of a photo already shown (same image under two names)
+  const skip = new Set(['ex-pools-marble-1', 'ex-staircases-quartz-1', 'ex-bathrooms-granite-4', 'ex-bathrooms-rak-4', 'ex-bathrooms-rak-5',
+    'ex-hospitality-granite-3', 'ex-hospitality-rak-4', 'ex-hospitality-rak-6', 'ex-kitchens-rak-5', 'ex-wall-cladding-rak-4', 'ex-wall-cladding-rak-6',
+    'ex-kitchens-quartz-6', 'ex-countertops-islands-rak-5']);
+  const keys = { mytop: 'mytop-fondovalle', rak: 'rak-ceramics', quartz: 'quartz', granite: 'natural-granite', marble: 'natural-marble', porcelanato: 'porcelanato' };
+  const mediaFor = async (n, alt) => (await one(`SELECT id FROM media WHERE url=$1 ORDER BY id LIMIT 1`, [`/seed/${n}.webp`]))?.id ?? media(n, alt);
+  const apps = await q(`SELECT id, slug, data FROM entries WHERE type='application'`);
+  for (const a of apps) {
+    const data = typeof a.data === 'string' ? JSON.parse(a.data) : a.data;
+    const ci = { ...(data.category_images || {}) };
+    const ce = { ...(data.category_examples || {}) };
+    for (const [key, slug] of Object.entries(keys)) {
+      const cid = await idOf('category', slug);
+      if (!cid || !(data.category_ids || []).includes(cid)) continue;
+      const names = [];
+      for (let i = 1; i <= 9; i++) { const n = `ex-${a.slug}-${key}-${i}`; if (has(n) && !skip.has(n)) names.push(n); }
+      if (!names.length) continue;
+      const ids = [];
+      for (const n of names) { const id = await mediaFor(n, `${slug.replace(/-/g, ' ')}, ${a.slug.replace(/-/g, ' ')}`); if (!ids.includes(id)) ids.push(id); }
+      ce[cid] = ids;
+      ci[cid] = ids[0];
+    }
+    await q(`UPDATE entries SET data = json_set(json_set(data, '$.category_images', json($2)), '$.category_examples', json($3)), updated_at=NOW() WHERE id=$1`, [a.id, JSON.stringify(ci), JSON.stringify(ce)]);
+  }
+  const home = await one(`SELECT value FROM settings WHERE key='home'`);
+  if (home) {
+    const h = typeof home.value === 'string' ? JSON.parse(home.value) : home.value;
+    const sec = (h.sections || []).filter((x) => x.key !== 'partners');
+    const at = sec.findIndex((x) => x.key === 'story');
+    const story = sec[at];
+    if (story) story.visible = false;
+    sec.splice(at >= 0 ? at + 1 : sec.length, 0, { key: 'partners', visible: true });
+    h.sections = sec;
+    await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='home'`, [JSON.stringify(h)]);
+  }
+}
+
+const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25, 'fb-26': batch26, 'fb-27': batch27, 'fb-28': batch28, 'fb-29': batch29 };
 
 export async function applySeedBatches() {
   const row = await one(`SELECT value FROM settings WHERE key='seed'`);

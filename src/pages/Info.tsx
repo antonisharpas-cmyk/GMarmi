@@ -25,11 +25,12 @@ export function About() {
         <FadeUp><p className="font-display text-[28px] font-light leading-[1.4] sm:text-[40px] lg:text-[46px]">{tr(a, 'intro')}</p></FadeUp>
         {/* the text runs across the whole page, in two columns on large screens */}
         <div className="prose-gm mt-14 gap-14 lg:columns-2">{paras.map((p, i) => <FadeUp key={i} delay={i * 0.05} className="break-inside-avoid"><p>{p}</p></FadeUp>)}</div>
-        {a.image_2 && <Reveal variant="scale" className="mt-20 aspect-[16/9] sm:aspect-[21/9]"><Picture img={a.image_2} sizes="100vw" /></Reveal>}
       </section>
       {tr(a, 'founder_name') && (
         <section className="relative overflow-hidden bg-ink py-28 text-ivory sm:py-40" data-dark>
-          <div className="wrap grid gap-14 lg:grid-cols-12">
+          {/* the photo sits behind the founder text, darkened so the text reads clearly */}
+          {a.image_2 && <div className="absolute inset-0" aria-hidden><Picture img={a.image_2} sizes="100vw" /><div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/75 to-ink/50" /></div>}
+          <div className="wrap relative grid gap-14 lg:grid-cols-12">
             <div className={a.founder_image ? 'lg:col-span-4' : 'hidden'}>
               {a.founder_image && <Reveal variant="left" className="aspect-[3/4]"><Picture img={a.founder_image} /></Reveal>}
             </div>
@@ -40,7 +41,7 @@ export function About() {
                 <div className="caps text-xl">{tr(a, 'founder_name')}</div>
                 <div className="mt-1 text-sm text-ivory/60">{tr(a, 'founder_role')}</div>
               </FadeUp>
-              {tr(a, 'founder_bio') && <FadeUp delay={0.15}><p className="mt-10 max-w-2xl leading-[1.85] text-ivory/70">{tr(a, 'founder_bio')}</p></FadeUp>}
+              {tr(a, 'founder_bio') && <FadeUp delay={0.15}><p className="mt-10 max-w-2xl leading-[1.85] text-ivory/80">{tr(a, 'founder_bio')}</p></FadeUp>}
             </div>
           </div>
         </section>
@@ -98,7 +99,8 @@ function GroupList({ items }: { items: { name: string; url: string }[] }) {
   return (
     <div ref={ref} className="mt-24">
       <div className="eyebrow mb-8 flex items-center justify-between"><span>{t('groupCompanies')}</span><span className="text-taupe">{String(items.length).padStart(2, '0')}</span></div>
-      <ul>
+      {/* two columns on larger screens */}
+      <ul className="grid sm:grid-cols-2 sm:gap-x-12">
         {items.map((c, i) => {
           const inner = (
             <>
@@ -106,7 +108,7 @@ function GroupList({ items }: { items: { name: string; url: string }[] }) {
               <span className="absolute inset-0 origin-left scale-x-0 bg-charcoal transition-transform duration-700 ease-lux group-hover:scale-x-100" aria-hidden />
               <span data-num className="relative w-12 shrink-0 font-caps text-xs tracking-wide2 text-bronze transition-colors duration-500 sm:w-20">{String(i + 1).padStart(2, '0')}</span>
               <span className="relative flex-1 overflow-hidden py-1">
-                <span data-name className="block"><span className="block font-display text-[26px] font-light leading-tight transition-[transform,color] duration-700 ease-lux group-hover:translate-x-3 group-hover:text-ivory sm:text-[40px]">{c.name}</span></span>
+                <span data-name className="block"><span className="block font-display text-[26px] font-light leading-tight transition-[transform,color] duration-700 ease-lux group-hover:translate-x-3 group-hover:text-ivory sm:text-[32px]">{c.name}</span></span>
               </span>
               <span data-end className="relative shrink-0">
                 {c.url
@@ -124,7 +126,7 @@ function GroupList({ items }: { items: { name: string; url: string }[] }) {
             </li>
           );
         })}
-        <li className="h-px bg-charcoal/15" aria-hidden />
+        <li className="h-px bg-charcoal/15 sm:col-span-2" aria-hidden />
       </ul>
     </div>
   );

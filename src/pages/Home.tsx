@@ -282,6 +282,31 @@ function Cta({ h }: { h: any }) {
   );
 }
 
+/* ---------------- PARTNERS (logos in one moving row) ---------------- */
+function Partners({ brands }: { brands: Entry[] }) {
+  const { t, tr } = useLang();
+  const row = brands.filter((b) => b.cover);
+  if (!row.length) return null;
+  // the list is shown twice so the row can loop without a gap
+  const items = [...row, ...row];
+  return (
+    <section className="overflow-hidden border-y border-charcoal/10 bg-ivory py-20 sm:py-28">
+      <div className="wrap mb-12"><div className="eyebrow">{t('partners')}</div></div>
+      <div className="group relative">
+        <div className="marquee flex w-max items-center gap-20 group-hover:[animation-play-state:paused] sm:gap-28">
+          {items.map((b, i) => (
+            <div key={i} className="flex h-20 w-44 shrink-0 items-center justify-center sm:w-52" aria-hidden={i >= row.length}>
+              <img src={b.cover!.md || b.cover!.sm} alt={tr(b, 'name')} className="max-h-16 max-w-full object-contain opacity-80 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0" loading="lazy" />
+            </div>
+          ))}
+        </div>
+        <span className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-ivory to-transparent" />
+        <span className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-ivory to-transparent" />
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const s = useSite();
   const { tr, lang, lp } = useLang();
@@ -298,6 +323,7 @@ export default function Home() {
     showcase: () => (h.featured_products?.length ? <Showcase items={h.featured_products} /> : null),
     why: () => (h.why?.length ? <Why items={h.why} /> : null),
     cta: () => <Cta h={h} />,
+    partners: () => (s.brands.length ? <Partners brands={s.brands} /> : null),
   };
   void tr;
   return <>{sections.filter((x) => x.visible && render[x.key]).map((x) => <div key={x.key}>{render[x.key]()}</div>)}</>;

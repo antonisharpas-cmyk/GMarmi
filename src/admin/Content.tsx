@@ -37,7 +37,7 @@ const TABS: Record<string, { title: string; key: string; groups: G[] }> = {
     { title: 'Terms & Conditions', fields: [{ k: 'terms', label: 'Text', t: 'area', bi: true, rows: 10 }] },
   ] },
 };
-const SECTION_NAMES: Record<string, string> = { hero: 'Hero', intro: 'Stone. Surface. Space.', materials: 'Surfaces (horizontal)', story: 'Material story', applications: 'Applications', showcase: 'Featured materials', why: 'Why GM Andreou Marmi', cta: 'Final call to action' };
+const SECTION_NAMES: Record<string, string> = { hero: 'Hero', intro: 'Stone. Surface. Space.', materials: 'Surfaces (horizontal)', story: 'Material story', applications: 'Applications', showcase: 'Featured materials', why: 'Why GM Andreou Marmi', cta: 'Final call to action', partners: 'Partners (moving logos)' };
 
 export default function Content() {
   const { tab = 'home' } = useParams();
