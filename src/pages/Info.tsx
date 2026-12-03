@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useLang } from '../lib/i18n';
+import { Link, useLocation } from 'react-router-dom';
+import { useLang, switchPath, saveLang } from '../lib/i18n';
 import { useApi, useSite } from '../lib/site';
 import { track } from '../lib/api';
 import { EASE, gsap, reduced } from '../lib/motion';
@@ -258,12 +258,13 @@ const LIcon = ({ k }: { k: keyof typeof LI }) => <svg viewBox="0 0 24 24" classN
 export function LinkPage() {
   const s = useSite();
   const { tr, lp, lang } = useLang();
+  const { pathname } = useLocation();
   if (!s) return <Loading />;
   const el = lang === 'el';
   const site = s.site;
   const items: { k: keyof typeof LI; label: string; to?: string; href?: string; main?: boolean }[] = [
     { k: 'home', label: el ? 'Επισκεφθείτε την ιστοσελίδα' : 'Visit our website', to: lp('/') },
-    { k: 'apps', label: el ? 'Εφαρμογές' : 'Applications', to: lp('/projects') },
+    { k: 'apps', label: el ? 'Έργα' : 'Projects', to: lp('/projects') },
     ...(site.facebook ? [{ k: 'fb' as const, label: 'Facebook', href: site.facebook }] : []),
     ...(site.instagram ? [{ k: 'ig' as const, label: 'Instagram', href: site.instagram }] : []),
     ...(site.phone ? [{ k: 'phone' as const, label: el ? 'Καλέστε μας' : 'Call us', href: `tel:${site.phone_raw || site.phone}`, main: true }] : []),
@@ -273,9 +274,18 @@ export function LinkPage() {
     ? 'bg-bronze text-ivory hover:bg-sand hover:text-ink'
     : 'border border-ivory/20 text-ivory hover:border-sand/70 hover:bg-ivory/[0.04]'}`;
   return (
-    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink px-5 py-14 text-ivory" data-dark>
+    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink px-5 pb-14 pt-24 text-ivory sm:py-14" data-dark>
       <div className="absolute inset-0 opacity-40"><Picture img={s.home.hero_image} eager /></div>
       <div className="absolute inset-0 bg-ink/60" />
+      {/* language switch: centred above the logo on phones, top right on larger screens */}
+      <div className="absolute left-1/2 top-5 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-ivory/20 p-1 text-[11px] font-semibold uppercase tracking-[0.18em] sm:left-auto sm:right-5 sm:translate-x-0">
+        {(['en', 'el'] as const).map((l) => (
+          <Link key={l} to={switchPath(pathname, l)} onClick={() => saveLang(l)} hrefLang={l} aria-current={lang === l ? 'true' : undefined}
+            className={`rounded-full px-4 py-2 transition-colors ${lang === l ? 'bg-ivory text-ink' : 'text-ivory/70 hover:text-ivory'}`}>
+            {l === 'en' ? 'English' : 'Ελληνικά'}
+          </Link>
+        ))}
+      </div>
       <div className="relative w-full max-w-[560px] text-center">
         <img src="/brand/logo-light.png" alt="G. M. Andreou Marmi Ltd" className="mx-auto w-44" />
         <div className="mt-4 text-[11px] font-medium uppercase tracking-[0.35em] text-sand/80">{el ? 'Μάρμαρα · Γρανίτες · Επιφάνειες' : 'Marble · Granite · Surfaces'}</div>

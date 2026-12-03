@@ -67,7 +67,7 @@ function Dashboard() {
           ))}
         </Card>
         <Card title="Recent activity" className="xl:col-span-3">
-          {d.activity.map((a: any, i: number) => <div key={i} className="flex justify-between border-b border-charcoal/5 py-2 text-sm"><span>{a.action.replace(/_/g, ' ')} <span className="text-taupe">{a.detail}</span></span><span className="text-xs text-taupe">{a.name || 'Website'} · {fmtDate(a.created_at)}</span></div>)}
+          {d.activity.map((a: any, i: number) => <div key={i} className="flex justify-between border-b border-charcoal/5 py-2 text-sm"><span>{a.action.replace(/^application/, 'project').replace(/_/g, ' ')} <span className="text-taupe">{a.detail}</span></span><span className="text-xs text-taupe">{a.name || 'Website'} · {fmtDate(a.created_at)}</span></div>)}
         </Card>
       </div>
     </>
