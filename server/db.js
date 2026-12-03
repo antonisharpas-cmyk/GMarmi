@@ -15,7 +15,7 @@ let db;
 // columns stored as JSON text, returned to the code as objects
 const JSON_COLS = new Set(['data', 'images', 'seo', 'value']);
 // columns stored as 0/1, returned to the code as true/false
-const BOOL_COLS = new Set(['published', 'featured', 'active', 'is_read', 'archived']);
+const BOOL_COLS = new Set(['published', 'featured', 'active', 'is_read', 'archived', 'marketing', 'subscribed']);
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
 function dbFile() {
@@ -36,6 +36,12 @@ export async function initDb() {
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
   db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+  // columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to an existing file)
+  const addCol = (table, col, def) => {
+    if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  };
+  addCol('enquiries', 'marketing', 'INTEGER NOT NULL DEFAULT 0');
+  addCol('chat_conversations', 'marketing', 'INTEGER NOT NULL DEFAULT 0');
   console.log(`[db] SQLite at ${file}`);
 }
 

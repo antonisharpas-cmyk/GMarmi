@@ -5,7 +5,7 @@ import { useSite } from '../lib/site';
 import { scrollLock, scrollTopSmooth } from '../lib/motion';
 import { useEnquiry } from './EnquiryDrawer';
 
-const OVERLAY = [/^\/$/, /^\/about$/, /^\/contact$/, /^\/applications\/[^/]+$/, /^\/materials\/[^/]+$/];
+const OVERLAY = [/^\/$/, /^\/about$/, /^\/contact$/, /^\/projects\/[^/]+$/, /^\/news(\/[^/]+)?$/, /^\/materials\/[^/]+$/];
 
 export function IconInstagram({ className = 'h-4 w-4' }) {
   return <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /></svg>;
@@ -52,8 +52,8 @@ export default function Header() {
 
   const light = overlay && !scrolled && !menu;
   const nav: [string, string][] = [
-    ['/', t('home')], ['/applications', t('applications')],
-    ['/about', t('about')], ['/group', t('group')], ['/contact', t('contact')],
+    ['/', t('home')], ['/projects', t('applications')],
+    ['/about', t('about')], ['/group', t('group')], ['/news', t('news')], ['/contact', t('contact')],
   ];
 
   return (

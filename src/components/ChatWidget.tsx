@@ -17,7 +17,7 @@ export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [token, setToken] = useState(get);
   const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '', marketing: false });
   const [text, setText] = useState('');
   const [done, setDone] = useState(false);
   const [err, setErr] = useState('');
@@ -84,6 +84,10 @@ export default function ChatWidget() {
             <input className="field" type="email" placeholder={`${t('email')}${online ? '' : ' *'}`} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <input className="field" type="tel" placeholder={t('phone')} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             <textarea className="field resize-none" rows={3} placeholder={`${t('message')} *`} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+            <label className="flex cursor-pointer items-start gap-3 text-[12px] leading-relaxed text-warm">
+              <input type="checkbox" checked={form.marketing} onChange={(e) => setForm({ ...form, marketing: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-charcoal" />
+              <span>{t('marketing')}</span>
+            </label>
             {err && <p className="text-xs text-[#8a3b2a]">{err}</p>}
             <button className="btn btn-dark w-full justify-center"><span>{online ? t('chatStart') : t('send2')}</span></button>
           </form>

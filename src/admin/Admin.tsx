@@ -5,6 +5,7 @@ import { Badge, Btn, Card, ENQ_TYPES, fmtDate, Input, PasswordInput, MeCtx, Page
 import { EntityEdit, EntityList, TYPES } from './Entities';
 import MediaLibrary from './Media';
 import Content from './Content';
+import Contacts from './Contacts';
 
 // old links to removed sections (Collections, Projects) go back to the dashboard
 function Known({ children }: { children: React.ReactNode }) {
@@ -47,7 +48,7 @@ function Dashboard() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stat('New enquiries', d.enquiries.new, '/admin/enquiries')}{stat('Unread enquiries', d.enquiries.unread, '/admin/enquiries')}
         {stat('Open chats', d.chats.open, '/admin/chat')}{stat('Unread chat messages', d.chats.unread, '/admin/chat')}
-        {stat('Colours', d.counts.product, '/admin/content/product')}{stat('Applications', d.counts.application, '/admin/content/application')}
+        {stat('Colours', d.counts.product, '/admin/content/product')}{stat('Projects', d.counts.application, '/admin/content/application')}
         {stat('Brands', d.counts.brand, '/admin/content/brand')}{stat('Surfaces', d.counts.category, '/admin/content/category')}
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -143,10 +144,13 @@ function Shell() {
         {full && link('/admin', 'Dashboard')}
         {p.includes('enquiries') && link('/admin/enquiries', 'Enquiries', d?.enquiries?.unread)}
         {p.includes('chat') && link('/admin/chat', 'Live chat', d?.chats?.unread)}
+        {p.includes('contacts') && link('/admin/customers', 'Customers')}
         {p.includes('content') && (
           <>
             <div className="mt-6 px-5 pb-2 text-[10px] uppercase tracking-wide2 text-ivory/35">Catalogue</div>
             {['product', 'category', 'application', 'brand', 'faq'].map((t) => link(`/admin/content/${t}`, TYPES[t].plural))}
+            <div className="mt-6 px-5 pb-2 text-[10px] uppercase tracking-wide2 text-ivory/35">News</div>
+            {link('/admin/content/news', TYPES.news.plural)}
           </>
         )}
         {(p.includes('media') || p.includes('settings')) && <div className="mt-6 px-5 pb-2 text-[10px] uppercase tracking-wide2 text-ivory/35">Website</div>}
@@ -169,6 +173,7 @@ function Shell() {
           <Route path="enquiries/:id" element={<EnquiryDetail />} />
           <Route path="chat" element={<Chats />} />
           <Route path="chat/:id" element={<Chats />} />
+          <Route path="customers" element={<Contacts />} />
           <Route path="content/:type" element={<Known><EntityList /></Known>} />
           <Route path="content/:type/:id" element={<Known><EntityEdit /></Known>} />
           <Route path="media" element={<MediaLibrary />} />

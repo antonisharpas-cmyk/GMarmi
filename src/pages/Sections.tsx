@@ -12,8 +12,8 @@ import SlabFormats from '../components/SlabFormats';
 import { Carousel } from '../components/Carousel';
 
 const COPY = {
-  en: ['Applications', 'See how our materials shape kitchens, bathrooms, walls and hospitality spaces.'],
-  el: ['Εφαρμογές', 'Δείτε πώς τα υλικά μας διαμορφώνουν κουζίνες, μπάνια, τοίχους και χώρους φιλοξενίας.'],
+  en: ['Projects', 'See how our materials shape kitchens, bathrooms, walls and hospitality spaces.'],
+  el: ['Έργα', 'Δείτε πώς τα υλικά μας διαμορφώνουν κουζίνες, μπάνια, τοίχους και χώρους φιλοξενίας.'],
 };
 
 export function ListPage() {
@@ -35,7 +35,7 @@ export function ListPage() {
           <div className="grid gap-x-6 gap-y-20 sm:grid-cols-2 lg:grid-cols-12">
             {data.map((e, i) => (
               <div key={e.id} className={layouts[i % layouts.length]}>
-                <Tile e={e} i={i} to={lp(`/applications/${e.slug}`)} aspect={i % 4 === 0 || i % 4 === 3 ? 'aspect-[4/3]' : 'aspect-[4/5]'}
+                <Tile e={e} i={i} to={lp(`/projects/${e.slug}`)} aspect={i % 4 === 0 || i % 4 === 3 ? 'aspect-[4/3]' : 'aspect-[4/5]'}
                   sub={String(i + 1).padStart(2, '0')} cursor="explore" />
                 {tr(e, 'desc') && <p className="mt-3 max-w-md text-sm leading-relaxed text-warm">{tr(e, 'desc')}</p>}
               </div>

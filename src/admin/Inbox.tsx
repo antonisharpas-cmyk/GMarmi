@@ -97,7 +97,7 @@ export function EnquiryDetail() {
           </Card>
           <Card title="Customer">
             <dl className="space-y-3 text-sm">
-              {[['Name', e.name], ['Company', e.company], ['Email', e.email], ['Phone', e.phone], ['Type', ENQ_TYPES[e.enquiry_type]], ['Surfaces', e.product_name], ['Applications', e.project_type], ['Language', e.lang === 'el' ? 'Greek' : 'English'], ['Source', e.source], ['Received', fmtDate(e.created_at)]].filter(([, v]) => v).map(([k, v]) => (
+              {[['Name', e.name], ['Company', e.company], ['Email', e.email], ['Phone', e.phone], ['Type', ENQ_TYPES[e.enquiry_type]], ['Surfaces', e.product_name], ['Projects', e.project_type], ['Language', e.lang === 'el' ? 'Greek' : 'English'], ['Source', e.source], ['News and prices', e.marketing ? 'Yes, in Customers' : 'No'], ['Received', fmtDate(e.created_at)]].filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="grid grid-cols-3 gap-2"><dt className="text-warm">{k}</dt><dd className="col-span-2 break-words">{k === 'Email' ? <a className="underline" href={`mailto:${v}`}>{v}</a> : k === 'Phone' ? <a className="underline" href={`tel:${v}`}>{v}</a> : v}</dd></div>
               ))}
             </dl>
@@ -167,6 +167,7 @@ export function Chats() {
               {conv.email && <a href={`mailto:${conv.email}`} className="block underline">{conv.email}</a>}
               {conv.phone && <a href={`tel:${conv.phone}`} className="block underline">{conv.phone}</a>}
               <div className="text-xs text-taupe">Started on {conv.page || '/'} · {conv.lang === 'el' ? 'Greek' : 'English'} · {conv.channel}</div>
+              <div className="text-xs">News and prices: {conv.marketing ? <span className="text-[#3c6b3f]">yes, in Customers</span> : 'no'}</div>
               <div className="flex flex-wrap gap-2 pt-2">
                 {['active', 'waiting', 'closed'].map((s) => <button key={s} onClick={async () => { await api(`/api/admin/chats/${conv.id}`, { method: 'PUT', json: { status: s } }); reloadConv(); reload(); }} className={`border px-2.5 py-1 text-xs capitalize ${conv.status === s ? 'border-charcoal bg-charcoal text-ivory' : 'border-charcoal/15'}`}>{s}</button>)}
               </div>

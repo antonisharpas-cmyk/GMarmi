@@ -15,7 +15,7 @@ const TABS: Record<string, { title: string; key: string; groups: G[] }> = {
     { section: 'intro', title: 'Stone. Surface. Space.', fields: [{ k: 'intro_words', label: 'Three words (one per line)', t: 'lines', bi: true }, { k: 'intro_images', label: 'Three images, in order', t: 'imgs' }] },
     { section: 'materials', title: 'Surfaces (horizontal)', fields: [], note: { text: 'Shows the published surfaces, in the order set under Surfaces.', to: '/admin/content/category', label: 'Edit surfaces' } },
     { section: 'story', title: 'Material story', fields: [{ k: 'story_image', label: 'Image', t: 'img' }, { k: 'story_lines', label: 'Lines (first is small, last is the link)', t: 'lines', bi: true }] },
-    { section: 'applications', title: 'Applications', fields: [], note: { text: 'Shows the first six published applications, in the order set under Applications.', to: '/admin/content/application', label: 'Edit applications' } },
+    { section: 'applications', title: 'Projects', fields: [], note: { text: 'Shows the first seven published projects, in the order set under Projects.', to: '/admin/content/application', label: 'Edit projects' } },
     { section: 'showcase', title: 'Featured colours', fields: [{ k: 'featured_products', label: 'Featured colours (in this order)', t: 'multi', rel: 'product' }] },
     { section: 'why', title: 'Why GM Andreou Marmi', fields: [{ k: 'why', label: '', t: 'why' }] },
     { section: 'cta', title: 'Final call to action', fields: [{ k: 'cta_title', label: 'Title', t: 'text', bi: true }, { k: 'cta_button', label: 'Button', t: 'text', bi: true }, { k: 'cta_image', label: 'Background image', t: 'img' }] },
@@ -37,7 +37,7 @@ const TABS: Record<string, { title: string; key: string; groups: G[] }> = {
     { title: 'Terms & Conditions', fields: [{ k: 'terms', label: 'Text', t: 'area', bi: true, rows: 10 }] },
   ] },
 };
-const SECTION_NAMES: Record<string, string> = { hero: 'Hero', intro: 'Stone. Surface. Space.', materials: 'Surfaces (horizontal)', story: 'Material story', applications: 'Applications', showcase: 'Featured materials', why: 'Why GM Andreou Marmi', cta: 'Final call to action', partners: 'Partners (moving logos)' };
+const SECTION_NAMES: Record<string, string> = { hero: 'Hero', intro: 'Natural marble. Surface. Space.', materials: 'Surfaces (horizontal)', story: 'Material story', applications: 'Projects', showcase: 'Featured materials', why: 'Why GM Andreou Marmi', cta: 'Final call to action', partners: 'Partners (moving logos)' };
 
 export default function Content() {
   const { tab = 'home' } = useParams();

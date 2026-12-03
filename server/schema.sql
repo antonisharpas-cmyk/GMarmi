@@ -124,3 +124,20 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   ref TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- Customers who agreed to hear about new products and prices, from enquiries and live chat,
+-- plus customers added by hand in the admin (for example walk ins at the showroom).
+CREATE TABLE IF NOT EXISTS contacts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  first_name TEXT NOT NULL DEFAULT '',
+  last_name TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'manual', -- enquiry | chat | manual
+  notes TEXT NOT NULL DEFAULT '',
+  lang TEXT NOT NULL DEFAULT 'el',
+  subscribed INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS contacts_email_idx ON contacts (email);

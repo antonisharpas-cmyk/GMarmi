@@ -5,7 +5,7 @@ import type { Img } from '../lib/types';
 import { Area, Badge, Btn, Card, Field, Input, PageHead, Sel, Toggle, useLoad, useToast } from './common';
 import { ImageManager, SingleImage } from './Media';
 
-type F = { k: string; label: string; type: 'text' | 'area' | 'rel' | 'multi' | 'bool' | 'lines' | 'kv' | 'choice' | 'formats' | 'catimgs' | 'catgals'; rel?: string; choices?: string[]; bi?: boolean; hint?: string; wide?: boolean };
+type F = { k: string; label: string; type: 'text' | 'date' | 'area' | 'rel' | 'multi' | 'bool' | 'lines' | 'kv' | 'choice' | 'formats' | 'catimgs' | 'catgals'; rel?: string; choices?: string[]; bi?: boolean; hint?: string; wide?: boolean };
 
 export const TYPES: Record<string, { label: string; plural: string; publicPath?: (e: any, opts: any[]) => string; images: boolean; fields: F[] }> = {
   product: {
@@ -18,7 +18,7 @@ export const TYPES: Record<string, { label: string; plural: string; publicPath?:
       { k: 'category_id', label: 'Category', type: 'rel', rel: 'category' },
       { k: 'brand_id', label: 'Brand', type: 'rel', rel: 'brand' },
       { k: 'exclusive', label: 'Exclusive to GM Andreou Marmi', type: 'bool' },
-      { k: 'application_ids', label: 'Applications', type: 'multi', rel: 'application', wide: true },
+      { k: 'application_ids', label: 'Projects', type: 'multi', rel: 'application', wide: true },
       { k: 'features', label: 'Highlights (one per line)', type: 'lines', bi: true, wide: true },
       { k: 'specs.material', label: 'Material', type: 'text', bi: true },
       { k: 'specs.finish', label: 'Finish', type: 'text', bi: true },
@@ -32,13 +32,20 @@ export const TYPES: Record<string, { label: string; plural: string; publicPath?:
     fields: [{ k: 'name', label: 'Name', type: 'text', bi: true }, { k: 'kind', label: 'Material type (small line above the name, e.g. Porcelain)', type: 'text', bi: true }, { k: 'desc', label: 'Description', type: 'area', bi: true, wide: true },
       { k: 'formats', label: 'Sizes (shown on the category page with a drawing of each slab)', type: 'formats', wide: true },
       { k: 'custom_sizes', label: 'Cut to any size (shows "Cut to any size" when no sizes are listed)', type: 'bool', wide: true }] },
-  application: { label: 'Application', plural: 'Applications', images: true, publicPath: (e) => `/applications/${e.slug}`,
+  application: { label: 'Project', plural: 'Projects', images: true, publicPath: (e) => `/projects/${e.slug}`,
     fields: [{ k: 'name', label: 'Name', type: 'text', bi: true }, { k: 'desc', label: 'Description', type: 'area', bi: true, wide: true },
-      { k: 'body', label: 'Extra text', type: 'area', bi: true, wide: true }, { k: 'category_ids', label: 'Surfaces for this application', type: 'multi', rel: 'category', wide: true },
-      { k: 'category_examples', label: 'Example photos of each surface in this application (shown when hovering the surface)', type: 'catgals', wide: true },
-      { k: 'category_images', label: 'Photo of each surface in this application (optional, otherwise the category photo is used)', type: 'catimgs', wide: true },
+      { k: 'body', label: 'Extra text', type: 'area', bi: true, wide: true }, { k: 'category_ids', label: 'Surfaces for this project', type: 'multi', rel: 'category', wide: true },
+      { k: 'category_examples', label: 'Installation photos of each surface in this project', type: 'catgals', wide: true },
+      { k: 'category_images', label: 'Photo of each surface in this project (optional, otherwise the category photo is used)', type: 'catimgs', wide: true },
       { k: 'product_ids', label: 'Colours (optional, every colour of the chosen surfaces is shown anyway)', type: 'multi', rel: 'product', wide: true }] },
   brand: { label: 'Brand', plural: 'Brands', images: true, fields: [{ k: 'name', label: 'Name', type: 'text', bi: true }, { k: 'desc', label: 'Description', type: 'area', bi: true, wide: true }] },
+  news: { label: 'News post', plural: 'News posts', images: true, publicPath: (e) => `/news/${e.slug}`,
+    fields: [{ k: 'name', label: 'Title', type: 'text', bi: true, wide: true }, { k: 'date', label: 'Date', type: 'date' },
+      { k: 'place', label: 'Place (e.g. Athens, Greece)', type: 'text', bi: true },
+      { k: 'excerpt', label: 'Short summary (shown on the News page)', type: 'area', bi: true, wide: true },
+      { k: 'body', label: 'Text. Leave an empty line between paragraphs. Lines starting with • become a list.', type: 'area', bi: true, wide: true },
+      { k: 'partners', label: 'Partners (one per line)', type: 'lines', wide: true },
+      { k: 'video', label: 'Video link (optional): a file on the website such as /news/xenia-2026.mp4, or a YouTube link', type: 'text', wide: true }] },
   faq: { label: 'FAQ', plural: 'FAQs', images: false,
     fields: [{ k: 'category', label: 'Category', type: 'choice', choices: ['materials', 'products', 'orders', 'showroom', 'general'] },
       { k: 'q', label: 'Question', type: 'text', bi: true, wide: true }, { k: 'a', label: 'Answer', type: 'area', bi: true, wide: true }] },
@@ -129,6 +136,7 @@ export function EntityEdit() {
     const v = get(e.data, key);
     switch (f.type) {
       case 'text': return <Input value={v || ''} onChange={(ev) => setData(key, ev.target.value)} />;
+      case 'date': return <Input type="date" value={v || ''} onChange={(ev) => setData(key, ev.target.value)} />;
       case 'area': return <Area rows={5} value={v || ''} onChange={(ev) => setData(key, ev.target.value)} />;
       case 'lines': return <Area rows={5} value={(v || []).join('\n')} onChange={(ev) => setData(key, ev.target.value.split('\n'))} onBlur={(ev) => setData(key, ev.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} />;
       case 'bool': return <Toggle checked={!!v} onChange={(b) => setData(key, b)} label={v ? 'Yes' : 'No'} />;

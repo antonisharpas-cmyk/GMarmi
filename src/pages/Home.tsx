@@ -39,7 +39,7 @@ function Hero({ h }: { h: any }) {
         <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <p className="hero-fade max-w-lg text-[15px] leading-[1.8] text-ivory/80">{tr(h, 'hero_sub')}</p>
           <div className="hero-fade flex flex-wrap gap-4">
-            <Link to={lp('/applications')} onClick={() => track('cta_click', 'hero_materials')} className="btn btn-light group" data-cursor="explore"><span>{tr(h, 'cta_primary')}</span><span className="arrow">→</span></Link>
+            <Link to={lp('/projects')} onClick={() => track('cta_click', 'hero_materials')} className="btn btn-light group" data-cursor="explore"><span>{tr(h, 'cta_primary')}</span><span className="arrow">→</span></Link>
             <button onClick={() => { track('cta_click', 'hero_enquire'); open(); }} className="btn border-ivory bg-ivory text-charcoal" data-cursor="enquire"><span>{tr(h, 'cta_secondary')}</span></button>
           </div>
         </div>
@@ -89,7 +89,8 @@ function Intro({ words, images }: { words: string[]; images: Img[] }) {
             // first word lives inside the small picture, so it is always within it, and grows with it
             <div className="iw0-wrap absolute inset-0 flex items-center justify-center text-ivory [text-shadow:0_4px_40px_rgba(18,17,16,.35)]">
               <div className="overflow-hidden">
-                <div className="iw iw-0 display whitespace-nowrap pb-[0.12em] text-[7.5vw] lg:text-[6.5vw]">{words[0]}</div>
+                {/* a longer first word (e.g. "Natural marble.") goes on two lines so it stays inside the small picture */}
+                <div className={`iw iw-0 display pb-[0.12em] ${words[0].length > 8 ? 'max-w-[30vw] text-center text-[6.5vw] leading-[1] lg:text-[5vw]' : 'whitespace-nowrap text-[7.5vw] lg:text-[6.5vw]'}`}>{words[0]}</div>
               </div>
             </div>
           )}
@@ -195,11 +196,11 @@ function Applications({ apps }: { apps: Entry[] }) {
   return (
     <section className="bg-ivory py-28 sm:py-40">
       <div className="wrap">
-        <SectionHead eyebrow={t('applications')} title={lang === 'el' ? 'Για κάθε χώρο' : 'Made for every space'} link={lp('/applications')} linkLabel={t('viewAll')} />
+        <SectionHead eyebrow={t('applications')} title={lang === 'el' ? 'Για κάθε χώρο' : 'Made for every space'} link={lp('/projects')} linkLabel={t('viewAll')} />
         <div className="grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-12">
           {apps.slice(0, 7).map((a, i) => {
             const [span, aspect] = [layout[i].replace(/aspect-\S+/, ''), layout[i].match(/aspect-\S+/)?.[0] || 'aspect-[4/5]'];
-            return <div key={a.id} className={span}><Tile e={a} i={i} to={lp(`/applications/${a.slug}`)} aspect={aspect} sub={`0${i + 1}`} /></div>;
+            return <div key={a.id} className={span}><Tile e={a} i={i} to={lp(`/projects/${a.slug}`)} aspect={aspect} sub={`0${i + 1}`} /></div>;
           })}
         </div>
       </div>
@@ -318,7 +319,7 @@ export default function Home() {
     hero: () => <Hero h={h} />,
     intro: () => (h.intro_images?.length >= 3 ? <Intro words={h[`intro_words_${lang}`] || h.intro_words_en} images={h.intro_images} /> : null),
     materials: () => (s.categories.length ? <Materials cats={s.categories} /> : null),
-    story: () => (h.story_image ? <Story img={h.story_image} lines={h[`story_lines_${lang}`] || h.story_lines_en} link={lp('/applications')} /> : null),
+    story: () => (h.story_image ? <Story img={h.story_image} lines={h[`story_lines_${lang}`] || h.story_lines_en} link={lp('/projects')} /> : null),
     applications: () => (s.applications.length ? <Applications apps={s.applications} /> : null),
     showcase: () => (h.featured_products?.length ? <Showcase items={h.featured_products} /> : null),
     why: () => (h.why?.length ? <Why items={h.why} /> : null),

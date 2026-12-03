@@ -102,7 +102,7 @@ export default function Product() {
             <div className="mt-12">
               <div className="eyebrow mb-5">{t('usedIn')}</div>
               <div className="flex flex-wrap gap-2">
-                {r.applications.map((a: Entry) => <Link key={a.id} to={lp(`/applications/${a.slug}`)} className="border border-charcoal/15 px-4 py-2 text-xs transition-colors hover:bg-charcoal hover:text-ivory">{tr(a, 'name')}</Link>)}
+                {r.applications.map((a: Entry) => <Link key={a.id} to={lp(`/projects/${a.slug}`)} className="border border-charcoal/15 px-4 py-2 text-xs transition-colors hover:bg-charcoal hover:text-ivory">{tr(a, 'name')}</Link>)}
               </div>
             </div>
           )}

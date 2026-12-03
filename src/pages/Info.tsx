@@ -112,7 +112,7 @@ function GroupList({ items }: { items: { name: string; url: string }[] }) {
               </span>
               <span data-end className="relative shrink-0">
                 {c.url
-                  ? <span className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide2 transition-colors duration-500 group-hover:text-ivory"><span className="hidden sm:inline">{t('visitSite')}</span><span className="inline-block transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1">↗</span></span>
+                  ? <span className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide2 transition-colors duration-500 group-hover:text-ivory"><span className="hidden sm:inline">{/instagram\.com/i.test(c.url) ? 'Instagram' : t('visitSite')}</span><span className="inline-block transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1">↗</span></span>
                   : <span className="block h-2.5 w-2.5 rotate-45 border border-taupe transition-all duration-700 ease-lux group-hover:rotate-[225deg] group-hover:border-sand group-hover:bg-sand" />}
               </span>
             </>
@@ -263,7 +263,7 @@ export function LinkPage() {
   const site = s.site;
   const items: { k: keyof typeof LI; label: string; to?: string; href?: string; main?: boolean }[] = [
     { k: 'home', label: el ? 'Επισκεφθείτε την ιστοσελίδα' : 'Visit our website', to: lp('/') },
-    { k: 'apps', label: el ? 'Εφαρμογές' : 'Applications', to: lp('/applications') },
+    { k: 'apps', label: el ? 'Εφαρμογές' : 'Applications', to: lp('/projects') },
     ...(site.facebook ? [{ k: 'fb' as const, label: 'Facebook', href: site.facebook }] : []),
     ...(site.instagram ? [{ k: 'ig' as const, label: 'Instagram', href: site.instagram }] : []),
     ...(site.phone ? [{ k: 'phone' as const, label: el ? 'Καλέστε μας' : 'Call us', href: `tel:${site.phone_raw || site.phone}`, main: true }] : []),

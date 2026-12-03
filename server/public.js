@@ -8,7 +8,7 @@ import { cached } from './cache.js';
 import { sendMail, customerConfirmation, adminNotification, chatNotification } from './mail.js';
 
 const r = express.Router();
-const TYPES = ['category', 'brand', 'application', 'product', 'faq'];
+const TYPES = ['category', 'brand', 'application', 'product', 'faq', 'news'];
 
 export async function getSetting(key) {
   const row = await one('SELECT value FROM settings WHERE key=$1', [key]);
@@ -28,8 +28,30 @@ export async function hydrate(rows) {
 
 async function listType(type, onlyPublished = true) {
   const rows = await q(`SELECT * FROM entries WHERE type=$1 ${onlyPublished ? 'AND published' : ''} ORDER BY sort_order, id`, [type]);
+  // news: newest first by its date
+  if (type === 'news') rows.sort((a, b) => String(b.data?.date || '').localeCompare(String(a.data?.date || '')) || b.id - a.id);
   return hydrate(rows);
 }
+
+// A customer who agreed to hear about new products and prices. One row per email (or phone when there is no email).
+export async function saveContact({ name = '', first_name, last_name, email = '', phone = '', source = 'manual', lang = 'el', notes = '' }) {
+  const em = String(email || '').trim().toLowerCase().slice(0, 200);
+  const ph = String(phone || '').trim().slice(0, 60);
+  if (!em && !ph) return null;
+  let fn = first_name, ln = last_name;
+  if (fn === undefined) { const parts = String(name).trim().split(/\s+/); fn = parts.shift() || ''; ln = parts.join(' '); }
+  fn = String(fn || '').trim().slice(0, 120); ln = String(ln || '').trim().slice(0, 120);
+  const cur = em ? await one(`SELECT * FROM contacts WHERE LOWER(email)=$1`, [em]) : await one(`SELECT * FROM contacts WHERE email='' AND phone=$1`, [ph]);
+  if (cur) {
+    await q(`UPDATE contacts SET first_name=$2, last_name=$3, phone=$4, subscribed=TRUE, updated_at=NOW() WHERE id=$1`,
+      [cur.id, fn || cur.first_name, ln || cur.last_name, ph || cur.phone]);
+    return cur.id;
+  }
+  const c = await one(`INSERT INTO contacts (first_name, last_name, email, phone, source, lang, notes) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+    [fn, ln, em, ph, source, lang === 'en' ? 'en' : 'el', String(notes || '').slice(0, 1000)]);
+  return c.id;
+}
+const yes = (v) => v === true || v === 'true' || v === '1' || v === 1;
 
 // resolve every media id found in a settings object (keys ending in image / images)
 async function resolveSettingImages(obj) {
@@ -144,13 +166,14 @@ export async function createEnquiry(d, file) {
     productName = p?.data?.name_en || '';
   }
   const e = await one(
-    `INSERT INTO enquiries (ref,name,company,email,phone,enquiry_type,product_id,product_name,project_type,message,attachment_name,attachment_mime,attachment,source,lang)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id, ref, name, company, email, phone, enquiry_type, product_name, project_type, message, attachment_name, lang`,
+    `INSERT INTO enquiries (ref,name,company,email,phone,enquiry_type,product_id,product_name,project_type,message,attachment_name,attachment_mime,attachment,source,lang,marketing)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id, ref, name, company, email, phone, enquiry_type, product_name, project_type, message, attachment_name, lang`,
     [ref, d.name.slice(0, 200), (d.company || '').slice(0, 200), d.email.slice(0, 200), (d.phone || '').slice(0, 60),
       TYPES_ENQ.includes(d.enquiry_type) ? d.enquiry_type : 'general', d.product_id ? Number(d.product_id) : null,
       productName || (d.product_name || '').slice(0, 300), (d.project_type || '').slice(0, 300), (d.message || '').slice(0, 5000),
-      file?.originalname || null, file?.mimetype || null, file?.buffer || null, d.source || 'form', d.lang === 'el' ? 'el' : 'en']
+      file?.originalname || null, file?.mimetype || null, file?.buffer || null, d.source || 'form', d.lang === 'el' ? 'el' : 'en', yes(d.marketing)]
   );
+  if (yes(d.marketing)) await saveContact({ name: d.name, email: d.email, phone: d.phone, source: d.source === 'chat' ? 'chat' : 'enquiry', lang: d.lang });
   const base = process.env.PUBLIC_URL || '';
   const site = await getSetting('site');
   const notify = process.env.NOTIFY_EMAIL || site.email;
@@ -176,19 +199,20 @@ r.post('/enquiries', formLimiter, (req, res, next) => upload.single('file')(req,
 // ---------- Live chat (polling; channel column ready for WhatsApp) ----------
 const chatLimiter = rateLimit({ windowMs: 60 * 1000, limit: 40 });
 r.post('/chat/start', chatLimiter, async (req, res) => {
-  const { name = '', email = '', phone = '', message = '', page = '', lang = 'en', website } = req.body || {};
+  const { name = '', email = '', phone = '', message = '', page = '', lang = 'en', website, marketing } = req.body || {};
   if (website) return res.json({ ok: true });
   if (!name.trim() || !message.trim() || (email && !EMAIL.test(email))) return res.status(400).json({ error: 'Name and message are required.' });
   const site = await getSetting('site');
   if (site.chat_online === false) {
     // nobody online: convert to an enquiry
     if (!EMAIL.test(email)) return res.status(400).json({ error: 'Email is required.' });
-    const e = await createEnquiry({ name, email, phone, message, source: 'chat', lang, enquiry_type: 'general' });
+    const e = await createEnquiry({ name, email, phone, message, source: 'chat', lang, enquiry_type: 'general', marketing });
     return res.json({ ok: true, offline: true, ref: e.ref });
   }
   const token = crypto.randomBytes(18).toString('hex');
-  const c = await one(`INSERT INTO chat_conversations (token,name,email,phone,page,lang,unread_admin) VALUES ($1,$2,$3,$4,$5,$6,1) RETURNING id`,
-    [token, name.slice(0, 120), email.slice(0, 200), phone.slice(0, 60), String(page).slice(0, 200), lang === 'el' ? 'el' : 'en']);
+  const c = await one(`INSERT INTO chat_conversations (token,name,email,phone,page,lang,unread_admin,marketing) VALUES ($1,$2,$3,$4,$5,$6,1,$7) RETURNING id`,
+    [token, name.slice(0, 120), email.slice(0, 200), phone.slice(0, 60), String(page).slice(0, 200), lang === 'el' ? 'el' : 'en', yes(marketing)]);
+  if (yes(marketing)) await saveContact({ name, email, phone, source: 'chat', lang });
   await q(`INSERT INTO chat_messages (conversation_id, sender, body) VALUES ($1,'visitor',$2)`, [c.id, message.slice(0, 2000)]);
   notifyChat(c.id, message.slice(0, 2000), true);
   res.json({ ok: true, token });

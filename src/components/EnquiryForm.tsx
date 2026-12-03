@@ -16,7 +16,7 @@ export default function EnquiryForm({ productId, defaultType, categories = [], a
   const [f, setF] = useState({
     name: '', company: '', email: '', phone: '',
     enquiry_type: defaultType || (productId || categories.length || applications.length ? 'product' : 'general'),
-    product_id: productId ? String(productId) : '', message: '', consent: false, website: '',
+    product_id: productId ? String(productId) : '', message: '', consent: false, marketing: false, website: '',
   });
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<{ busy: boolean; error: string; ref: string }>({ busy: false, error: '', ref: '' });
@@ -97,6 +97,10 @@ export default function EnquiryForm({ productId, defaultType, categories = [], a
       <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-warm sm:col-span-2">
         <input type="checkbox" checked={f.consent} onChange={(e) => set('consent')(e.target.checked)} className="mt-1 h-4 w-4 accent-charcoal" />
         <span>{t('consent')} <Link to={lp('/privacy')} className="underline underline-offset-2" target="_blank">{t('privacy')}</Link>. *</span>
+      </label>
+      <label className="-mt-3 flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-warm sm:col-span-2">
+        <input type="checkbox" checked={f.marketing} onChange={(e) => set('marketing')(e.target.checked)} className="mt-1 h-4 w-4 accent-charcoal" />
+        <span>{t('marketing')}</span>
       </label>
       {state.error && <p className="text-sm text-[#8a3b2a] sm:col-span-2" role="alert">{state.error}</p>}
       <div className="sm:col-span-2">

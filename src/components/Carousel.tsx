@@ -71,7 +71,7 @@ export function MaterialRows({ items, cat, app }: { items: Entry[]; cat?: Entry 
         <Carousel item="w-[85%] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]">
           {[
             ...examples.map((x, i) => (
-              <Tile key={`x${i}`} e={{ id: -i, cover: x, name_en: x.app.name_en, name_el: x.app.name_el } as unknown as Entry} i={i % 3} to={lp(`/applications/${x.app.slug}`)} aspect="aspect-[4/3]" label={t('applications')} cursor="explore" />
+              <Tile key={`x${i}`} e={{ id: -i, cover: x, name_en: x.app.name_en, name_el: x.app.name_el } as unknown as Entry} i={i % 3} to={lp(`/projects/${x.app.slug}`)} aspect="aspect-[4/3]" label={t('applications')} cursor="explore" />
             )),
             ...spaces.map((p, i) => {
               const brand = s?.brands.find((b) => b.id === p.brand_id);

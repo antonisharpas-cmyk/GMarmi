@@ -6,9 +6,9 @@ const COOKIE = 'gm_admin';
 
 // Role permissions
 export const PERMS = {
-  super_admin: ['content', 'media', 'enquiries', 'chat', 'users', 'settings'],
+  super_admin: ['content', 'media', 'enquiries', 'chat', 'contacts', 'users', 'settings'],
   content_manager: ['content', 'media', 'settings'],
-  staff: ['enquiries', 'chat'],
+  staff: ['enquiries', 'chat', 'contacts'],
 };
 
 export function signIn(res, user) {

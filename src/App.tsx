@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { LangProvider, savedLang, useLang } from './lib/i18n';
 import { SiteProvider } from './lib/site';
 import { ScrollTrigger, scrollTop, startSmoothScroll, stopSmoothScroll } from './lib/motion';
@@ -15,12 +15,18 @@ import Materials from './pages/Materials';
 import Product from './pages/Product';
 import { DetailPage, ListPage } from './pages/Sections';
 import { About, Contact, Faq, Group, Legal, LinkPage } from './pages/Info';
+import { NewsList, NewsPost } from './pages/News';
 
 const Admin = lazy(() => import('./admin/Admin'));
 
 function Go({ to }: { to: string }) {
   const { lp } = useLang();
   return <Navigate to={lp(to)} replace />;
+}
+
+function OldProject() {
+  const { slug } = useParams();
+  return <Go to={`/projects/${slug}`} />;
 }
 
 function PublicRoutes() {
@@ -30,11 +36,14 @@ function PublicRoutes() {
       <Route path="materials" element={<Materials />} />
       <Route path="materials/:cat" element={<Materials />} />
       <Route path="materials/:cat/:slug" element={<Product />} />
-      {/* Collections and Projects were removed, old links go to Materials and Applications */}
+      {/* Collections were removed; Applications were renamed to Projects, old links still work */}
       <Route path="collections/*" element={<Go to="/materials" />} />
-      <Route path="applications" element={<ListPage />} />
-      <Route path="applications/:slug" element={<DetailPage />} />
-      <Route path="projects/*" element={<Go to="/applications" />} />
+      <Route path="projects" element={<ListPage />} />
+      <Route path="projects/:slug" element={<DetailPage />} />
+      <Route path="applications" element={<Go to="/projects" />} />
+      <Route path="applications/:slug" element={<OldProject />} />
+      <Route path="news" element={<NewsList />} />
+      <Route path="news/:slug" element={<NewsPost />} />
       <Route path="about" element={<About />} />
       <Route path="group" element={<Group />} />
       <Route path="contact" element={<Contact />} />

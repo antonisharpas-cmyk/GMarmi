@@ -5,14 +5,14 @@ import rateLimit from 'express-rate-limit';
 import { q, one } from './db.js';
 import { requireAuth, can, signIn, signOut, PERMS } from './auth.js';
 import { storeImage, replaceImage, mediaUrls, mediaMap, ALLOWED_IMG } from './media.js';
-import { hydrate } from './public.js';
+import { hydrate, saveContact } from './public.js';
 import { sendMail } from './mail.js';
 import { clearCache } from './cache.js';
 
 const r = express.Router();
 // any change made in the admin clears the public cache, so the website shows it at once
 r.use((req, _res, next) => { if (req.method !== 'GET') clearCache(); next(); });
-const TYPES = ['category', 'brand', 'application', 'product', 'faq'];
+const TYPES = ['category', 'brand', 'application', 'product', 'faq', 'news'];
 const imgUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 25 * 1024 * 1024, files: 30 },
@@ -200,7 +200,7 @@ r.put('/settings/:key', can('settings'), async (req, res) => {
 
 // ---------- Enquiries (CRM lite) ----------
 const ENQ_COLS = `e.id, e.ref, e.name, e.company, e.email, e.phone, e.enquiry_type, e.product_id, e.product_name, e.project_type, e.message,
-  e.attachment_name, e.status, e.assigned_to, e.is_read, e.archived, e.source, e.lang, e.created_at, e.updated_at, u.name AS assigned_name`;
+  e.attachment_name, e.status, e.assigned_to, e.is_read, e.archived, e.source, e.lang, e.marketing, e.created_at, e.updated_at, u.name AS assigned_name`;
 r.get('/enquiries', can('enquiries'), async (req, res) => {
   const { status = '', type = '', search = '', archived = 'false', sort = 'new' } = req.query;
   const params = [archived === 'true'];
@@ -261,6 +261,51 @@ r.post('/enquiries/:id/reply', can('enquiries'), async (req, res) => {
 });
 r.delete('/enquiries/:id', can('users'), async (req, res) => {
   await q(`DELETE FROM enquiries WHERE id=$1`, [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+// ---------- Customers for email campaigns ----------
+// Everyone who ticked "keep me informed" in an enquiry or the live chat, plus customers added by hand.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_COLS = ['first_name', 'last_name', 'email', 'phone', 'notes', 'lang'];
+r.get('/contacts', can('contacts'), async (req, res) => {
+  const { search = '', source = '', subscribed = '' } = req.query;
+  const params = []; let w = '1=1';
+  if (source) { params.push(source); w += ` AND source=$${params.length}`; }
+  if (subscribed === 'true' || subscribed === 'false') { params.push(subscribed === 'true'); w += ` AND subscribed=$${params.length}`; }
+  if (search) { params.push(`%${String(search).toLowerCase()}%`); w += ` AND (LOWER(first_name) LIKE $${params.length} OR LOWER(last_name) LIKE $${params.length} OR LOWER(email) LIKE $${params.length} OR phone LIKE $${params.length})`; }
+  res.json(await q(`SELECT * FROM contacts WHERE ${w} ORDER BY id DESC LIMIT 5000`, params));
+});
+r.get('/contacts/export.csv', can('contacts'), async (_req, res) => {
+  const rows = await q(`SELECT * FROM contacts WHERE subscribed ORDER BY id DESC`);
+  const cols = ['first_name', 'last_name', 'email', 'phone', 'lang', 'source', 'created_at', 'notes'];
+  const csv = [cols.join(','), ...rows.map((r2) => cols.map((c) => `"${String(r2[c] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+  res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', 'attachment; filename="customers.csv"').send('\ufeff' + csv);
+});
+r.post('/contacts', can('contacts'), async (req, res) => {
+  const b = req.body || {};
+  if (!String(b.first_name || '').trim() && !String(b.last_name || '').trim()) return res.status(400).json({ error: 'Add a first or last name' });
+  if (!b.email && !b.phone) return res.status(400).json({ error: 'Add an email or a phone number' });
+  if (b.email && !EMAIL_RE.test(b.email)) return res.status(400).json({ error: 'The email does not look right' });
+  const id = await saveContact({ ...b, source: 'manual' });
+  await log(req, 'contact_add', `${b.first_name || ''} ${b.last_name || ''}`.trim());
+  res.json(await one(`SELECT * FROM contacts WHERE id=$1`, [id]));
+});
+r.put('/contacts/:id', can('contacts'), async (req, res) => {
+  const id = Number(req.params.id);
+  const cur = await one(`SELECT * FROM contacts WHERE id=$1`, [id]);
+  if (!cur) return res.status(404).end();
+  const b = req.body || {};
+  if (b.email && !EMAIL_RE.test(b.email)) return res.status(400).json({ error: 'The email does not look right' });
+  const v = Object.fromEntries(CONTACT_COLS.map((k) => [k, b[k] !== undefined ? String(b[k]).trim().slice(0, k === 'notes' ? 1000 : 200) : cur[k]]));
+  v.email = v.email.toLowerCase();
+  await q(`UPDATE contacts SET first_name=$2, last_name=$3, email=$4, phone=$5, notes=$6, lang=$7, subscribed=$8, updated_at=NOW() WHERE id=$1`,
+    [id, v.first_name, v.last_name, v.email, v.phone, v.notes, v.lang === 'en' ? 'en' : 'el', b.subscribed !== undefined ? !!b.subscribed : cur.subscribed]);
+  res.json(await one(`SELECT * FROM contacts WHERE id=$1`, [id]));
+});
+r.delete('/contacts/:id', can('contacts'), async (req, res) => {
+  await q(`DELETE FROM contacts WHERE id=$1`, [Number(req.params.id)]);
+  await log(req, 'contact_delete', String(req.params.id));
   res.json({ ok: true });
 });
 
