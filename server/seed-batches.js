@@ -1067,7 +1067,22 @@ async function batch33() {
   }
 }
 
-const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25, 'fb-26': batch26, 'fb-27': batch27, 'fb-28': batch28, 'fb-29': batch29, 'fb-30': batch30, 'fb-31': batch31, 'fb-32': batch32, 'fb-33': batch33 };
+// Batch 34: automatic reply in the live chat, Monday to Friday 08:00 to 16:00 (Cyprus time)
+async function batch34() {
+  const site = await one(`SELECT value FROM settings WHERE key='site'`);
+  if (!site) return;
+  const v = typeof site.value === 'string' ? JSON.parse(site.value) : site.value;
+  Object.assign(v, {
+    chat_days: v.chat_days || '1,2,3,4,5', chat_from: v.chat_from || '08:00', chat_to: v.chat_to || '16:00',
+    chat_auto_in_el: v.chat_auto_in_el ?? 'Ευχαριστούμε για το μήνυμά σας! Ένας συνεργάτης μας θα σας απαντήσει σε λίγα λεπτά.',
+    chat_auto_in_en: v.chat_auto_in_en ?? 'Thank you for your message! A member of our team will reply in a few minutes.',
+    chat_auto_out_el: v.chat_auto_out_el ?? 'Ευχαριστούμε για το μήνυμά σας! Αυτή τη στιγμή είμαστε εκτός ωραρίου. Θα σας απαντήσουμε την επόμενη εργάσιμη ημέρα. Αφήστε μας το τηλέφωνο ή το email σας για να επικοινωνήσουμε μαζί σας.',
+    chat_auto_out_en: v.chat_auto_out_en ?? 'Thank you for your message! We are currently closed and will reply on the next working day. Leave us your phone or email so we can get back to you.',
+  });
+  await q(`UPDATE settings SET value=$1, updated_at=NOW() WHERE key='site'`, [JSON.stringify(v)]);
+}
+
+const BATCHES = { 'fb-2': batch2, 'fb-3': batch3, 'fb-4': batch4, 'fb-5': batch5, 'fb-6': batch6, 'fb-7': batch7, 'fb-8': batch8, 'fb-9': batch9, 'fb-10': batch10, 'fb-11': batch11, 'fb-12': batch12, 'fb-13': batch13, 'fb-14': batch14, 'fb-15': batch15, 'fb-16': batch16, 'fb-17': batch17, 'fb-18': batch18, 'fb-19': batch19, 'fb-20': batch20, 'fb-21': batch21, 'fb-22': batch22, 'fb-23': batch23, 'fb-24': batch24, 'fb-25': batch25, 'fb-26': batch26, 'fb-27': batch27, 'fb-28': batch28, 'fb-29': batch29, 'fb-30': batch30, 'fb-31': batch31, 'fb-32': batch32, 'fb-33': batch33, 'fb-34': batch34 };
 
 export async function applySeedBatches() {
   const row = await one(`SELECT value FROM settings WHERE key='seed'`);

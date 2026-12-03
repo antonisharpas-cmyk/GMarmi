@@ -24,7 +24,11 @@ const TABS: Record<string, { title: string; key: string; groups: G[] }> = {
     { title: 'Contact', fields: [{ k: 'phone', label: 'Phone (display)', t: 'text' }, { k: 'phone_raw', label: 'Phone (for dialling, no spaces)', t: 'text' }, { k: 'email', label: 'Email', t: 'text' }, { k: 'address', label: 'Address', t: 'text', bi: true }, { k: 'hours', label: 'Opening hours', t: 'area', bi: true, hint: 'Hidden on the website while empty' }, { k: 'map_query', label: 'Google Maps search text', t: 'text' }, { k: 'contact_image', label: 'Contact page background image', t: 'img' }] },
     { title: 'Social', fields: [{ k: 'instagram', label: 'Instagram URL', t: 'text' }, { k: 'facebook', label: 'Facebook URL', t: 'text' }, { k: 'linkedin', label: 'LinkedIn URL', t: 'text' }, { k: 'whatsapp', label: 'WhatsApp number (future use)', t: 'text' }] },
     { title: 'Group of companies page', fields: [{ k: 'group_image', label: 'Background image', t: 'img' }, { k: 'group_text', label: 'Text', t: 'area', bi: true, rows: 5 }, { k: 'group_companies', label: 'Companies. Those with a website get a link on the page.', t: 'links' }] },
-    { title: 'Live chat', fields: [{ k: 'chat_online', label: 'Team online for live chat (off = "Leave us a message", saved as an enquiry)', t: 'bool' }] },
+    { title: 'Live chat', fields: [{ k: 'chat_online', label: 'Team online for live chat (off = "Leave us a message", saved as an enquiry)', t: 'bool' },
+      { k: 'chat_days', label: 'Automatic reply: working days (1 = Monday ... 7 = Sunday, e.g. 1,2,3,4,5)', t: 'text' },
+      { k: 'chat_from', label: 'Working hours from (e.g. 08:00, Cyprus time)', t: 'text' }, { k: 'chat_to', label: 'Working hours to (e.g. 16:00)', t: 'text' },
+      { k: 'chat_auto_in', label: 'Automatic reply to the first message, during working hours (empty = no reply)', t: 'area', bi: true, rows: 3 },
+      { k: 'chat_auto_out', label: 'Automatic reply to the first message, outside working hours (empty = no reply)', t: 'area', bi: true, rows: 3 }] },
     { title: 'Footer', fields: [{ k: 'company', label: 'Company name', t: 'text' }, { k: 'footer', label: 'Footer line', t: 'text', bi: true }] },
   ] },
   about: { title: 'About page', key: 'about', groups: [

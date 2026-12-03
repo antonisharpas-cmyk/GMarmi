@@ -148,7 +148,7 @@ export function Chats() {
                   <div key={m.id} className={`flex ${m.sender === 'visitor' ? 'justify-start' : 'justify-end'}`}>
                     <div className={`max-w-[70%] px-4 py-2.5 text-sm ${m.sender === 'visitor' ? 'bg-white shadow-sm' : 'bg-charcoal text-ivory'}`}>
                       <div className="whitespace-pre-wrap">{m.body}</div>
-                      <div className={`mt-1 text-[10px] ${m.sender === 'visitor' ? 'text-taupe' : 'text-ivory/50'}`}>{m.user_name ? `${m.user_name} · ` : ''}{fmtDate(m.created_at)}</div>
+                      <div className={`mt-1 text-[10px] ${m.sender === 'visitor' ? 'text-taupe' : 'text-ivory/50'}`}>{m.sender === 'system' ? 'Automatic reply · ' : m.user_name ? `${m.user_name} · ` : ''}{fmtDate(m.created_at)}</div>
                     </div>
                   </div>
                 ))}

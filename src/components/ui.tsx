@@ -62,7 +62,7 @@ export function PageHero({ img, imgs, eyebrow, title, intro, children, short = f
   }, [key]);
   return (
     <section ref={ref} className={`relative flex ${short ? 'h-[68svh] min-h-[480px]' : 'h-[88svh] min-h-[560px]'} items-end overflow-hidden bg-ink text-ivory`} data-dark>
-      <div className="ph-img absolute inset-0">{slides.length > 1 ? <Slides slides={slides} /> : <Picture img={slides[0]} eager />}</div>
+      <div className="ph-img absolute inset-0 isolate">{slides.length > 1 ? <Slides slides={slides} /> : <Picture img={slides[0]} eager />}</div>
       <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-ink/30" />
       <div className="wrap relative pb-16 sm:pb-20">
         {eyebrow && <div className="ph-fade eyebrow mb-6 text-sand">{eyebrow}</div>}

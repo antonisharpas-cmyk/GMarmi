@@ -214,6 +214,9 @@ r.post('/chat/start', chatLimiter, async (req, res) => {
     [token, name.slice(0, 120), email.slice(0, 200), phone.slice(0, 60), String(page).slice(0, 200), lang === 'el' ? 'el' : 'en', yes(marketing)]);
   if (yes(marketing)) await saveContact({ name, email, phone, source: 'chat', lang });
   await q(`INSERT INTO chat_messages (conversation_id, sender, body) VALUES ($1,'visitor',$2)`, [c.id, message.slice(0, 2000)]);
+  // automatic reply to the first message, depending on the working hours (Cyprus time)
+  const auto = autoReply(site, lang === 'el' ? 'el' : 'en');
+  if (auto) await q(`INSERT INTO chat_messages (conversation_id, sender, body) VALUES ($1,'system',$2)`, [c.id, auto]);
   notifyChat(c.id, message.slice(0, 2000), true);
   res.json({ ok: true, token });
 });
@@ -236,6 +239,27 @@ r.post('/chat/:token', chatLimiter, async (req, res) => {
   await q(`UPDATE chat_conversations SET unread_admin=unread_admin+1, last_message_at=NOW(), status=CASE WHEN status='closed' THEN 'waiting' ELSE status END WHERE id=$1`, [c.id]);
   res.json(m);
 });
+
+const AUTO = {
+  in_el: 'Ευχαριστούμε για το μήνυμά σας! Ένας συνεργάτης μας θα σας απαντήσει σε λίγα λεπτά.',
+  in_en: 'Thank you for your message! A member of our team will reply in a few minutes.',
+  out_el: 'Ευχαριστούμε για το μήνυμά σας! Αυτή τη στιγμή είμαστε εκτός ωραρίου. Θα σας απαντήσουμε την επόμενη εργάσιμη ημέρα. Αφήστε μας το τηλέφωνο ή το email σας για να επικοινωνήσουμε μαζί σας.',
+  out_en: 'Thank you for your message! We are currently closed and will reply on the next working day. Leave us your phone or email so we can get back to you.',
+};
+export function isOpen(site, now = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Nicosia', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(now).map((p) => [p.type, p.value]));
+  const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) + 1;
+  const days = String(site.chat_days || '1,2,3,4,5').split(/[^0-9]+/).filter(Boolean).map(Number);
+  const mins = (s, d) => { const m = String(s || d).match(/(\d{1,2}):?(\d{2})?/); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 0; };
+  const cur = Number(parts.hour) * 60 + Number(parts.minute);
+  return days.includes(day) && cur >= mins(site.chat_from, '08:00') && cur < mins(site.chat_to, '16:00');
+}
+function autoReply(site, lang) {
+  const k = isOpen(site) ? 'in' : 'out';
+  const v = site[`chat_auto_${k}_${lang}`];
+  return (v === undefined ? AUTO[`${k}_${lang}`] : v || '').trim();
+}
 
 async function notifyChat(id, body, first) {
   try {
