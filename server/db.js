@@ -42,6 +42,8 @@ export async function initDb() {
   };
   addCol('enquiries', 'marketing', 'INTEGER NOT NULL DEFAULT 0');
   addCol('chat_conversations', 'marketing', 'INTEGER NOT NULL DEFAULT 0');
+  // private link in every campaign email that lets the customer unsubscribe
+  addCol('contacts', 'token', "TEXT NOT NULL DEFAULT ''");
   console.log(`[db] SQLite at ${file}`);
 }
 

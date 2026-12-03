@@ -39,7 +39,7 @@ export default function Contacts() {
         <Btn kind="line" onClick={() => setEdit({ ...EMPTY })}>+ Add customer</Btn>
         <a href="/api/admin/contacts/export.csv" className="inline-flex items-center border border-charcoal/20 px-4 py-2.5 text-[11px] uppercase tracking-wide2 hover:border-charcoal">Export CSV</a>
       </PageHead>
-      <p className="-mt-2 mb-6 max-w-3xl text-sm text-warm">Everyone who ticked "keep me informed about new products and prices" in an enquiry or the live chat is added here automatically. Add customers who visit the shop with "Add customer". Export CSV gives the subscribed list for an email campaign.</p>
+      <p className="-mt-2 mb-6 max-w-3xl text-sm text-warm">Everyone who ticked "keep me informed about new products and prices" in an enquiry or the live chat is added here automatically. Add customers who visit the shop with "Add customer". Send them news and prices from Email campaigns.</p>
 
       {edit && (
         <Card title={edit.id ? 'Edit customer' : 'New customer'} className="mb-6">
@@ -48,8 +48,7 @@ export default function Contacts() {
             <Field label="Last name"><Input value={edit.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
             <Field label="Email"><Input type="email" value={edit.email} onChange={(e) => set('email', e.target.value)} /></Field>
             <Field label="Phone"><Input type="tel" value={edit.phone} onChange={(e) => set('phone', e.target.value)} /></Field>
-            <Field label="Language for emails"><Sel value={edit.lang} onChange={(e) => set('lang', e.target.value)} options={[{ value: 'el', label: 'Greek' }, { value: 'en', label: 'English' }]} /></Field>
-            {edit.id && <Field label="Receives campaigns"><Toggle checked={edit.subscribed !== false} onChange={(b) => set('subscribed', b)} label={edit.subscribed !== false ? 'Yes' : 'No, unsubscribed'} /></Field>}
+                        {edit.id && <Field label="Receives campaigns"><Toggle checked={edit.subscribed !== false} onChange={(b) => set('subscribed', b)} label={edit.subscribed !== false ? 'Yes' : 'No, unsubscribed'} /></Field>}
             <Field label="Notes" className="sm:col-span-2"><Area rows={3} value={edit.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
           </div>
           {!edit.id && <p className="mt-4 text-xs text-warm">Add only customers who agreed to receive news and prices from us.</p>}

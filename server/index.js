@@ -9,7 +9,7 @@ import cookieParser from 'cookie-parser';
 import { initDb, one, q } from './db.js';
 import { seedIfEmpty } from './seed.js';
 import { applySeedBatches } from './seed-batches.js';
-import publicApi, { getSetting } from './public.js';
+import publicApi, { getSetting, unsubscribeRoutes } from './public.js';
 import adminApi from './admin.js';
 
 // tiny .env loader (no dependency)
@@ -39,6 +39,7 @@ app.use((_req, res, next) => {
 });
 
 app.use('/api', publicApi);
+app.use(unsubscribeRoutes);
 app.use('/api/admin', adminApi);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 

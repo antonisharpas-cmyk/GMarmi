@@ -246,6 +246,26 @@ async function notifyChat(id, body, first) {
   } catch (e) { console.error('[chat] notify failed', e.message); }
 }
 
+// ---------- Unsubscribe from campaign emails (link in every campaign email) ----------
+const unsubPage = (ok) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G. M. Andreou Marmi</title></head>
+<body style="margin:0;background:#F6F2EC;font-family:Georgia,serif;color:#1D1B19"><div style="max-width:520px;margin:12vh auto;padding:40px 28px;background:#fff;border:1px solid #E7E0D5">
+<div style="font-size:12px;letter-spacing:.25em;color:#9A7A55">G. M. ANDREOU MARMI LTD</div>
+${ok ? `<h1 style="font-weight:400;font-size:26px">You have been unsubscribed</h1><p style="line-height:1.6;color:#3A2D24">You will no longer receive our news and prices by email.</p>
+<h1 style="font-weight:400;font-size:26px;margin-top:28px">Η διαγραφή ολοκληρώθηκε</h1><p style="line-height:1.6;color:#3A2D24">Δεν θα λαμβάνετε πλέον τα νέα και τις τιμές μας με email.</p>`
+  : `<h1 style="font-weight:400;font-size:26px">Link not valid</h1><p style="color:#3A2D24">Ο σύνδεσμος δεν είναι έγκυρος.</p>`}
+<p style="margin-top:28px"><a href="/" style="color:#9A7A55">gmarmi</a></p></div></body></html>`;
+async function unsubscribe(token) {
+  if (!/^[a-f0-9]{32}$/.test(token || '')) return false;
+  const c = await one(`SELECT id FROM contacts WHERE token=$1`, [token]);
+  if (!c) return false;
+  await q(`UPDATE contacts SET subscribed=FALSE, updated_at=NOW() WHERE id=$1`, [c.id]);
+  return true;
+}
+export const unsubscribeRoutes = express.Router();
+unsubscribeRoutes.get('/unsubscribe/:token', async (req, res) => res.set('Cache-Control', 'no-store').send(unsubPage(await unsubscribe(req.params.token))));
+// one click unsubscribe from the mail app (List-Unsubscribe-Post)
+unsubscribeRoutes.post('/unsubscribe/:token', express.urlencoded({ extended: false }), async (req, res) => res.send(unsubPage(await unsubscribe(req.params.token))));
+
 // ---------- Analytics (first party, privacy friendly) ----------
 const EVENTS = ['page_view', 'material_view', 'product_view', 'enquiry_submit', 'quote_request', 'contact_click', 'phone_click', 'email_click', 'chat_start', 'download', 'cta_click'];
 r.post('/track', rateLimit({ windowMs: 60 * 1000, limit: 120 }), async (req, res) => {

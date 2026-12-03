@@ -6,7 +6,8 @@ import { q, one } from './db.js';
 import { requireAuth, can, signIn, signOut, PERMS } from './auth.js';
 import { storeImage, replaceImage, mediaUrls, mediaMap, ALLOWED_IMG } from './media.js';
 import { hydrate, saveContact } from './public.js';
-import { sendMail } from './mail.js';
+import { sendMail, campaignEmail } from './mail.js';
+import crypto from 'node:crypto';
 import { clearCache } from './cache.js';
 
 const r = express.Router();
@@ -307,6 +308,88 @@ r.delete('/contacts/:id', can('contacts'), async (req, res) => {
   await q(`DELETE FROM contacts WHERE id=$1`, [Number(req.params.id)]);
   await log(req, 'contact_delete', String(req.params.id));
   res.json({ ok: true });
+});
+
+// ---------- Email campaigns ----------
+// Staff and admins write one subject with an English and a Greek part; the email goes to every subscribed customer with an email.
+const baseUrl = () => (process.env.PUBLIC_URL || '').replace(/\/$/, '');
+const campaignFrom = () => process.env.MAIL_FROM;
+const campaignReplyTo = async () => process.env.MAIL_REPLY_TO || process.env.NOTIFY_EMAIL || (await one(`SELECT value FROM settings WHERE key='site'`))?.value?.email;
+async function tokenFor(c) {
+  if (c.token) return c.token;
+  const t = crypto.randomBytes(16).toString('hex');
+  await q(`UPDATE contacts SET token=$2 WHERE id=$1`, [c.id, t]);
+  return t;
+}
+const recipients = () => q(`SELECT * FROM contacts WHERE subscribed AND email<>'' ORDER BY id`);
+const cleanCampaign = (b) => ({ subject: String(b.subject || '').trim().slice(0, 200), body_en: String(b.body_en || '').slice(0, 20000), body_el: String(b.body_el || '').slice(0, 20000) });
+
+r.get('/campaigns', can('contacts'), async (_req, res) => {
+  const list = await q(`SELECT c.*, u.name AS sent_by_name FROM campaigns c LEFT JOIN users u ON u.id=c.sent_by ORDER BY c.id DESC LIMIT 200`);
+  const n = await one(`SELECT COUNT(*)::int n FROM contacts WHERE subscribed AND email<>''`);
+  res.json({ list, audience: n.n, ready: !!process.env.SMTP_HOST, from: campaignFrom() || '' });
+});
+r.get('/campaigns/:id', can('contacts'), async (req, res) => {
+  const c = await one(`SELECT * FROM campaigns WHERE id=$1`, [Number(req.params.id)]);
+  c ? res.json(c) : res.status(404).end();
+});
+r.post('/campaigns/preview', can('contacts'), async (req, res) => {
+  res.json(campaignEmail(cleanCampaign(req.body || {}), { unsubscribeUrl: '#', site: baseUrl() }));
+});
+r.post('/campaigns', can('contacts'), async (req, res) => {
+  const c = cleanCampaign(req.body || {});
+  const row = await one(`INSERT INTO campaigns (subject, body_en, body_el, created_by) VALUES ($1,$2,$3,$4) RETURNING *`, [c.subject, c.body_en, c.body_el, req.user.id]);
+  res.json(row);
+});
+r.put('/campaigns/:id', can('contacts'), async (req, res) => {
+  const id = Number(req.params.id);
+  const cur = await one(`SELECT status FROM campaigns WHERE id=$1`, [id]);
+  if (!cur) return res.status(404).end();
+  if (cur.status !== 'draft') return res.status(400).json({ error: 'This campaign was already sent' });
+  const c = cleanCampaign(req.body || {});
+  res.json(await one(`UPDATE campaigns SET subject=$2, body_en=$3, body_el=$4, updated_at=NOW() WHERE id=$1 RETURNING *`, [id, c.subject, c.body_en, c.body_el]));
+});
+r.delete('/campaigns/:id', can('contacts'), async (req, res) => {
+  await q(`DELETE FROM campaigns WHERE id=$1 AND status='draft'`, [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+// test email to the signed in user (or another address) before sending to everyone
+r.post('/campaigns/:id/test', can('contacts'), async (req, res) => {
+  const c = await one(`SELECT * FROM campaigns WHERE id=$1`, [Number(req.params.id)]);
+  if (!c) return res.status(404).end();
+  const to = String(req.body?.to || req.user.email || '').trim();
+  if (!EMAIL_RE.test(to)) return res.status(400).json({ error: 'Enter a valid email for the test' });
+  const m = campaignEmail(c, { unsubscribeUrl: `${baseUrl()}/unsubscribe`, site: baseUrl() });
+  const ok = await sendMail({ to, from: campaignFrom(), replyTo: await campaignReplyTo(), subject: `[TEST] ${m.subject}`, html: m.html, text: m.text });
+  res.json({ ok, to });
+});
+r.post('/campaigns/:id/send', can('contacts'), async (req, res) => {
+  const id = Number(req.params.id);
+  const c = await one(`SELECT * FROM campaigns WHERE id=$1`, [id]);
+  if (!c) return res.status(404).end();
+  if (c.status !== 'draft') return res.status(400).json({ error: 'This campaign was already sent' });
+  if (!c.subject || !(c.body_en.trim() || c.body_el.trim())) return res.status(400).json({ error: 'Add a subject and the text in at least one language' });
+  if (!process.env.SMTP_HOST) return res.status(400).json({ error: 'Email sending is not set up yet (SMTP settings on Render)' });
+  const list = await recipients();
+  if (!list.length) return res.status(400).json({ error: 'There are no subscribed customers with an email' });
+  await q(`UPDATE campaigns SET status='sending', total=$2, sent=0, failed=0, sent_by=$3, sent_at=NOW(), updated_at=NOW() WHERE id=$1`, [id, list.length, req.user.id]);
+  await log(req, 'campaign_send', `${c.subject} (${list.length})`);
+  res.json({ ok: true, total: list.length });
+  // sends in the background, about 5 emails a second (well under the Amazon SES limit)
+  (async () => {
+    const replyTo = await campaignReplyTo();
+    let sent = 0, failed = 0;
+    for (const p of list) {
+      const url = `${baseUrl()}/unsubscribe/${await tokenFor(p)}`;
+      const m = campaignEmail(c, { unsubscribeUrl: url, site: baseUrl() });
+      const ok = await sendMail({ to: p.email, from: campaignFrom(), replyTo, subject: m.subject, html: m.html, text: m.text,
+        headers: { 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
+      ok ? sent++ : failed++;
+      if ((sent + failed) % 10 === 0) await q(`UPDATE campaigns SET sent=$2, failed=$3 WHERE id=$1`, [id, sent, failed]);
+      await new Promise((r2) => setTimeout(r2, 200));
+    }
+    await q(`UPDATE campaigns SET status='sent', sent=$2, failed=$3, updated_at=NOW() WHERE id=$1`, [id, sent, failed]);
+  })().catch((e) => console.error('[campaign]', e));
 });
 
 // ---------- Chat inbox ----------

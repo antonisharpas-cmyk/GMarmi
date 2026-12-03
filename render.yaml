@@ -49,7 +49,14 @@ services:
         sync: false
       - key: SMTP_PASS
         sync: false
+      # Every email goes out from the company's own address (its domain verified in Amazon SES) and replies
+      # go to the office inbox on cytanet. Office notices go to NOTIFY_EMAIL, with the customer as Reply-To.
       - key: MAIL_FROM
-        sync: false
+        value: GM Andreou Marmi <gandreou@gmmarmi.com>
+      - key: MAIL_REPLY_TO
+        value: gmarmi@cytanet.com.cy
       - key: NOTIFY_EMAIL
         value: gmarmi@cytanet.com.cy
+      # Amazon SES: the tenant for this customer, sent as a header with every email
+      - key: SES_TENANT
+        value: gmarmi

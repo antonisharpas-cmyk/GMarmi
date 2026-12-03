@@ -6,6 +6,7 @@ import { EntityEdit, EntityList, TYPES } from './Entities';
 import MediaLibrary from './Media';
 import Content from './Content';
 import Contacts from './Contacts';
+import Campaigns from './Campaigns';
 
 // old links to removed sections (Collections, Projects) go back to the dashboard
 function Known({ children }: { children: React.ReactNode }) {
@@ -145,6 +146,7 @@ function Shell() {
         {p.includes('enquiries') && link('/admin/enquiries', 'Enquiries', d?.enquiries?.unread)}
         {p.includes('chat') && link('/admin/chat', 'Live chat', d?.chats?.unread)}
         {p.includes('contacts') && link('/admin/customers', 'Customers')}
+        {p.includes('contacts') && link('/admin/campaigns', 'Email campaigns')}
         {p.includes('content') && (
           <>
             <div className="mt-6 px-5 pb-2 text-[10px] uppercase tracking-wide2 text-ivory/35">Catalogue</div>
@@ -174,6 +176,7 @@ function Shell() {
           <Route path="chat" element={<Chats />} />
           <Route path="chat/:id" element={<Chats />} />
           <Route path="customers" element={<Contacts />} />
+          <Route path="campaigns" element={<Campaigns />} />
           <Route path="content/:type" element={<Known><EntityList /></Known>} />
           <Route path="content/:type/:id" element={<Known><EntityEdit /></Known>} />
           <Route path="media" element={<MediaLibrary />} />
