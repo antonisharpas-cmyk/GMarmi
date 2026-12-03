@@ -274,18 +274,9 @@ export function LinkPage() {
     ? 'bg-bronze text-ivory hover:bg-sand hover:text-ink'
     : 'border border-ivory/20 text-ivory hover:border-sand/70 hover:bg-ivory/[0.04]'}`;
   return (
-    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink px-5 pb-14 pt-24 text-ivory sm:py-14" data-dark>
+    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink px-5 py-14 text-ivory" data-dark>
       <div className="absolute inset-0 opacity-40"><Picture img={s.home.hero_image} eager /></div>
       <div className="absolute inset-0 bg-ink/60" />
-      {/* language switch: centred above the logo on phones, top right on larger screens */}
-      <div className="absolute left-1/2 top-5 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-ivory/20 p-1 text-[11px] font-semibold uppercase tracking-[0.18em] sm:left-auto sm:right-5 sm:translate-x-0">
-        {(['en', 'el'] as const).map((l) => (
-          <Link key={l} to={switchPath(pathname, l)} onClick={() => saveLang(l)} hrefLang={l} aria-current={lang === l ? 'true' : undefined}
-            className={`rounded-full px-4 py-2 transition-colors ${lang === l ? 'bg-ivory text-ink' : 'text-ivory/70 hover:text-ivory'}`}>
-            {l === 'en' ? 'English' : 'Ελληνικά'}
-          </Link>
-        ))}
-      </div>
       <div className="relative w-full max-w-[560px] text-center">
         <img src="/brand/logo-light.png" alt="G. M. Andreou Marmi Ltd" className="mx-auto w-44" />
         <div className="mt-4 text-[11px] font-medium uppercase tracking-[0.35em] text-sand/80">{el ? 'Μάρμαρα · Γρανίτες · Επιφάνειες' : 'Marble · Granite · Surfaces'}</div>
@@ -301,7 +292,19 @@ export function LinkPage() {
             <span className="max-w-sm">{tr(site, 'address')}</span>
           </div>
         )}
-        <a href="https://www.ergonsite.com" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-[12px] text-ivory/45 hover:text-ivory/80">
+        {/* language toggle, centred above the credit */}
+        <div className="mt-9 flex justify-center">
+          <div className="inline-flex items-center gap-1 rounded-full border border-ivory/20 p-1 text-[11px] font-semibold uppercase tracking-[0.18em]" role="group" aria-label="Language">
+            <svg className="ml-2 mr-1 h-3.5 w-3.5 text-sand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z" /></svg>
+            {(['en', 'el'] as const).map((l) => (
+              <Link key={l} to={switchPath(pathname, l)} onClick={() => saveLang(l)} hrefLang={l} aria-current={lang === l ? 'true' : undefined}
+                className={`rounded-full px-3.5 py-1.5 transition-colors duration-300 ${lang === l ? 'bg-sand text-ink' : 'text-ivory/60 hover:text-ivory'}`}>
+                {l === 'en' ? 'EN' : 'ΕΛ'}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <a href="https://www.ergonsite.com" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-[12px] text-ivory/45 hover:text-ivory/80">
           {el ? 'Ανάπτυξη & σχεδιασμός από' : 'Developed & designed by'}
           <img src="https://ergonsite.com/assets/logo.png" alt="ErgonSite" className="h-5 w-auto opacity-80" onError={(e) => { const i = e.currentTarget; i.style.display = 'none'; i.nextElementSibling?.classList.remove('hidden'); }} />
           <span className="hidden font-semibold text-ivory/80">ErgonSite</span>
