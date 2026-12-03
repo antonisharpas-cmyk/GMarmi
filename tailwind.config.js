@@ -16,7 +16,7 @@ export default {
         bronze: '#9A7A55',
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        display: ['"EB Garamond"', 'Georgia', 'serif'],
         caps: ['Marcellus', '"Cormorant Garamond"', 'serif'],
         sans: ['Manrope', 'system-ui', 'sans-serif'],
       },

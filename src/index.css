@@ -9,10 +9,10 @@
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   body { @apply bg-ivory text-charcoal font-sans; font-feature-settings: 'ss01'; }
-  /* Cormorant and Marcellus have no Greek letters, so Greek pages use Noto Serif Display for the whole
-     display text (Latin words included), keeping weight and colour consistent within a sentence. */
-  html[lang='el'] .font-display, html[lang='el'] .display, html[lang='el'] .caps, html[lang='el'] .font-caps { font-family: 'Noto Serif Display', Georgia, serif; }
-  html[lang='el'] .display { font-weight: 300; letter-spacing: -0.02em; }
+  /* Titles use EB Garamond in both languages (it has Greek letters). Its lightest weight is 400,
+     so "light" titles show at 400. Marcellus has no Greek letters, so Greek small caps use Noto Serif Display. */
+  .font-display, .display { letter-spacing: -0.01em; }
+  html[lang='el'] .caps, html[lang='el'] .font-caps { font-family: 'Noto Serif Display', Georgia, serif; }
   ::selection { background: #3A2D24; color: #F6F2EC; }
   :focus-visible { outline: 1px solid #9A7A55; outline-offset: 3px; }
   img { user-select: none; -webkit-user-drag: none; }
@@ -87,7 +87,7 @@
 }
 
 /* prose for CMS text */
-.prose-gm h2 { margin: 2.4em 0 .8em; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.75rem; font-weight: 400; color: #1D1B19; }
+.prose-gm h2 { margin: 2.4em 0 .8em; font-family: 'EB Garamond', Georgia, serif; font-size: 1.75rem; font-weight: 400; color: #1D1B19; }
 .prose-gm h2:first-child { margin-top: 0; }
 .prose-gm p { margin: 0 0 1.2em; line-height: 1.85; color: #6F675F; white-space: pre-line; }
 
