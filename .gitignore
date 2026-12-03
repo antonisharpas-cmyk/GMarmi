@@ -7,3 +7,6 @@ _to_delete
 
 _backup_before_app_redesign/
 _backup_before_round31/
+
+# files Claude sends to the chat (images, videos, archives), not part of the website
+Claude outputs/
